@@ -194,11 +194,7 @@ test_that("check_constraints", {
   expect_error(
     clean_constraints(
       constraints = test_constraints2,
-      thresholds = test_thresholds2,
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "classification",
-      threshold_identifier = "threshold"
+      thresholds = test_thresholds2
     ),
     "`thresholds` must include all classifications present in `constraints`"
   )
@@ -206,22 +202,14 @@ test_that("check_constraints", {
   expect_error(
     clean_constraints(
       constraints = test_constraints2,
-      thresholds = test_thresholds3,
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "classification",
-      threshold_identifier = "threshold"
+      thresholds = test_thresholds3
     ),
     "`thresholds` must only include classifications present in `constraints`"
   )
 
   cleaned_constraints <- clean_constraints(
     constraints = test_constraints,
-    thresholds = test_thresholds,
-    pattern_identifier = NULL,
-    attribute_identifier = "attribute",
-    classification_identifier = "classification",
-    threshold_identifier = "threshold"
+    thresholds = test_thresholds
   )
   expect_equal(names(cleaned_constraints),
                c("patterns", "constraints"))

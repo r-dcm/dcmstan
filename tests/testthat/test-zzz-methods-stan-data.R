@@ -220,11 +220,7 @@ test_that("constraint data objects are correct", {
       thresholds = tibble::tibble(
         classification = c(1L, 0L),
         threshold = c(0.80, 0.35)
-      ),
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "classification",
-      threshold_identifier = "threshold"
+      )
     )
   )
   dat <- stan_data(
@@ -281,11 +277,7 @@ test_that("constraint data objects are correct", {
       thresholds = tibble::tibble(
         classification = c(1L),
         threshold = c(0.80)
-      ),
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "classification",
-      threshold_identifier = "threshold"
+      )
     )
   )
   dat <- stan_data(

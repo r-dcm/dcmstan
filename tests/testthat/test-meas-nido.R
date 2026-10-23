@@ -57,11 +57,7 @@ test_that("nido with posterior-space constraints works", {
       thresholds = tibble::tibble(
         classification = c(1L, 0L),
         threshold = c(0.70, 0.30)
-      ),
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "classification",
-      threshold_identifier = "threshold"
+      )
     )
   )
   expect_snapshot(stan_code(mdm_nido_posterior_constrain))
