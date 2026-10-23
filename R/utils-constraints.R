@@ -104,7 +104,7 @@ check_threshold_data <- function(
     rdcmchecks::abort_bad_argument(
       arg = "thresholds",
       must = "be a non-empty data frame",
-      not = typeof(constraints),
+      not = typeof(thresholds),
       call = call
     )
   }
@@ -123,7 +123,8 @@ check_threshold_data <- function(
     )
   }
 
-  classification_values <- dplyr::pull(thresholds, {{ classification_identifier }})
+  classification_values <- dplyr::pull(thresholds,
+                                       {{ classification_identifier }})
   if (!is.integer(classification_values) | anyNA(classification_values)) {
     rdcmchecks::abort_bad_argument(
       arg = "classification_identifier",
@@ -131,7 +132,9 @@ check_threshold_data <- function(
       call = call
     )
   }
-  thresholds <- dplyr::mutate(thresholds, dplyr::across({{ classification_identifier }}, as.integer))
+  thresholds <- dplyr::mutate(thresholds,
+                              dplyr::across({{ classification_identifier }},
+                                            as.integer))
 
   threshold_values <- dplyr::pull(thresholds, {{ threshold_identifier }})
   if (!is.numeric(threshold_values) | anyNA(threshold_values) |
@@ -176,38 +179,27 @@ check_threshold_data <- function(
 clean_constraints <- function(
     constraints,
     thresholds,
-    pattern_identifier,
-    attribute_identifier,
-    classification_identifier,
-    threshold_identifier,
     call = rlang::caller_env()
 ) {
 
-  if (!is.null(pattern_identifier)) {
-    check_string(pattern_identifier)
-  }
-  check_string(attribute_identifier)
-  check_string(classification_identifier)
-  check_string(threshold_identifier)
-
   constraints <- check_constraint_data(
     constraints = constraints,
-    pattern_identifier = pattern_identifier,
-    attribute_identifier = attribute_identifier,
-    classification_identifier = classification_identifier
+    pattern_identifier = NULL,
+    attribute_identifier = "attribute",
+    classification_identifier = "classification"
   )
   thresholds <- check_threshold_data(
     thresholds = thresholds,
-    classification_identifier = classification_identifier,
-    threshold_identifier = threshold_identifier
+    classification_identifier = "classification",
+    threshold_identifier = "threshold"
   )
 
   cnst_class_entries <- constraints |>
-    dplyr::distinct(classification) |>
-    dplyr::pull(classification)
+    dplyr::distinct(.data$classification) |>
+    dplyr::pull(.data$classification)
   thrs_class_entries <- thresholds |>
-    dplyr::distinct(classification) |>
-    dplyr::pull(classification)
+    dplyr::distinct(.data$classification) |>
+    dplyr::pull(.data$classification)
 
   extr_class <- setdiff(thrs_class_entries, cnst_class_entries)
   miss_class <- setdiff(cnst_class_entries, thrs_class_entries)
@@ -229,37 +221,31 @@ clean_constraints <- function(
 
   constraints <- constraints |>
     dplyr::rename(
-      att = dplyr::all_of(attribute_identifier),
-      class = dplyr::all_of(classification_identifier)
-    )
-  if (!is.null(pattern_identifier)) {
-    constraints <- constraints |>
-      dplyr::rename(
-        pattern = dplyr::all_of(pattern_identifier)
-      )
-  }
-  thresholds <- thresholds |>
-    dplyr::rename(
-      class = dplyr::all_of(classification_identifier),
-      tau = dplyr::all_of(threshold_identifier)
+      att = .data$attribute,
+      class = .data$classification
     )
 
-  response_cols <- setdiff(names(constraints), c("att", "class", "pattern"))
+  thresholds <- thresholds |>
+    dplyr::rename(
+      class = .data$classification,
+      tau = .data$threshold
+    )
+
+  response_cols <- setdiff(names(constraints), c("att", "class"))#, "pattern"))
   lookup <- constraints |>
-    dplyr::rename(stan_pattern = dplyr::any_of("pattern")) |>
     dplyr::group_by(dplyr::across(dplyr::all_of(response_cols))) |>
-    dplyr::mutate(stan_pattern = dplyr::cur_group_id(), .before = 1) |>
+    dplyr::mutate(pattern = dplyr::cur_group_id(), .before = 1) |>
     dplyr::ungroup() |>
-    dplyr::arrange(stan_pattern) |>
+    dplyr::arrange(.data$pattern) |>
     dplyr::left_join(thresholds,
                      by = c("class"))
 
   patt_data <- lookup |>
-    dplyr::select(pattern = stan_pattern, response_cols) |>
+    dplyr::select(.data$pattern, response_cols) |>
     dplyr::distinct()
 
   cnst_data <- lookup |>
-    dplyr::select(pattern = stan_pattern, att, class, tau)
+    dplyr::select(.data$pattern, .data$att, .data$class, .data$tau)
 
   list(
     patterns = patt_data,
@@ -280,8 +266,8 @@ check_constrained_attributes <- function(
   check_character(attribute_names)
 
   cnst_att_names <- x |>
-    dplyr::distinct(att) |>
-    dplyr::pull(att)
+    dplyr::distinct(.data$att) |>
+    dplyr::pull(.data$att)
 
   extr_att <- setdiff(cnst_att_names, names(attribute_names))
 

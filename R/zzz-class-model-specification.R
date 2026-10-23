@@ -18,6 +18,7 @@
 #' @param structural_model A [structural model][structural-model] object.
 #' @param priors A prior object created by [prior()]. If `NULL` (the default),
 #'   default prior distributions defined by [default_dcm_priors()] are used.
+#' @param scoring_constraint A [scoring constraint][scoring-constraint] object.
 #'
 #' @returns A `dcm_specification` object.
 #' @seealso [measurement-model], [structural-model].
@@ -33,7 +34,8 @@
 #'
 #' dcm_specify(qmatrix = qmatrix,
 #'             measurement_model = lcdm(),
-#'             structural_model = unconstrained())
+#'             structural_model = unconstrained(),
+#'             scoring_constraint = none())
 dcm_specify <- function(
   qmatrix,
   identifier = NULL,
@@ -62,7 +64,7 @@ dcm_specify <- function(
       cleaned_qmatrix = qmatrix
     )
     scoring_constraint@constraint_args$patterns <-
-      dplyr::rename(cleaned_patterns$clean_data, pattern = resp_id)
+      dplyr::rename(cleaned_patterns$clean_data, pattern = .data$resp_id)
 
     cnst_att_names <- check_constrained_attributes(
       scoring_constraint@constraint_args$constraints,
@@ -73,9 +75,9 @@ dcm_specify <- function(
     scoring_constraint@constraint_args$constraints <-
       scoring_constraint@constraint_args$constraints |>
       dplyr::mutate(
-        pattern = factor(pattern,
+        pattern = factor(.data$pattern,
                          levels = names(cleaned_patterns$respondent_names)),
-        att = factor(att, levels = names(cnst_att_names))
+        att = factor(.data$att, levels = names(cnst_att_names))
       )
   }
 
@@ -187,7 +189,8 @@ dcm_specify <- function(
 #'                                       item_names = 1:15),
 #'                   measurement_model = lcdm(),
 #'                   structural_model = unconstrained(),
-#'                   priors = default_dcm_priors(lcdm(), unconstrained()))
+#'                   priors = default_dcm_priors(lcdm(), unconstrained()),
+#'                   scoring_constraint = none())
 dcm_specification <- S7::new_class(
   "dcm_specification",
   package = "dcmstan",

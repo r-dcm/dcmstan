@@ -9,20 +9,12 @@ none <- function() {
 #' @export
 posterior <- function(
     constraints,
-    thresholds,
-    pattern_identifier = NULL,
-    attribute_identifier = "attribute",
-    classification_identifier = "classification",
-    threshold_identifier = "threshold"
+    thresholds
 ) {
 
   cleaned_constraints <- clean_constraints(
     constraints = constraints,
-    thresholds = thresholds,
-    pattern_identifier = pattern_identifier,
-    attribute_identifier = attribute_identifier,
-    classification_identifier = classification_identifier,
-    threshold_identifier = threshold_identifier
+    thresholds = thresholds
   )
 
   POSTERIOR(constraint = "posterior",
