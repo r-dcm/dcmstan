@@ -77,7 +77,7 @@ dcm_specify <- function(
       dplyr::mutate(
         pattern = factor(.data$pattern,
                          levels = names(cleaned_patterns$respondent_names)),
-        att = factor(.data$att, levels = names(cnst_att_names))
+        attribute = factor(.data$attribute, levels = names(cnst_att_names))
       )
   }
 
@@ -170,6 +170,7 @@ dcm_specify <- function(
 #' @param measurement_model A [measurement model][measurement-model] object.
 #' @param structural_model A [structural model][structural-model] object.
 #' @param priors A [prior][prior()] object.
+#' @param scoring_constraint A [scoring constraint][scoring-constraint] object.
 #'
 #' @returns A `dcm_specification` object.
 #' @seealso [dcm_specify()].

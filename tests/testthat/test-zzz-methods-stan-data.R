@@ -219,7 +219,7 @@ test_that("constraint data objects are correct", {
       ),
       thresholds = tibble::tibble(
         classification = c(1L, 0L),
-        threshold = c(0.80, 0.35)
+        tau = c(0.80, 0.35)
       )
     )
   )
@@ -276,7 +276,7 @@ test_that("constraint data objects are correct", {
       ),
       thresholds = tibble::tibble(
         classification = c(1L),
-        threshold = c(0.80)
+        tau = c(0.80)
       )
     )
   )

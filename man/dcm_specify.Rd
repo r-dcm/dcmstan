@@ -9,7 +9,8 @@ dcm_specify(
   identifier = NULL,
   measurement_model = lcdm(),
   structural_model = unconstrained(),
-  priors = NULL
+  priors = NULL,
+  scoring_constraint = none()
 )
 }
 \arguments{
@@ -29,6 +30,8 @@ attribute).}
 
 \item{priors}{A prior object created by \code{\link[=prior]{prior()}}. If \code{NULL} (the default),
 default prior distributions defined by \code{\link[=default_dcm_priors]{default_dcm_priors()}} are used.}
+
+\item{scoring_constraint}{A \link[=scoring-constraint]{scoring constraint} object.}
 }
 \value{
 A \code{dcm_specification} object.
@@ -50,7 +53,8 @@ qmatrix <- data.frame(
 
 dcm_specify(qmatrix = qmatrix,
             measurement_model = lcdm(),
-            structural_model = unconstrained())
+            structural_model = unconstrained(),
+            scoring_constraint = none())
 }
 \seealso{
 \link{measurement-model}, \link{structural-model}.

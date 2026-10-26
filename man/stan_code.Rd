@@ -31,7 +31,8 @@ qmatrix <- data.frame(
 
 model_spec <- dcm_specify(qmatrix = qmatrix,
                           measurement_model = lcdm(),
-                          structural_model = unconstrained())
+                          structural_model = unconstrained(),
+                          scoring_constraint = none())
 
 stan_code(model_spec)
 }

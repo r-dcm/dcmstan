@@ -1,37 +1,5 @@
 test_that("check_constraint_data", {
 
-  test_constraints <- tibble::tribble(
-    ~attribute , ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
-    "att1"     , 1L             , 1L      , 1L      , 0L      , 0L      ,
-    "att1"     , 0L             , 0L      , 0L      , 0L      , 0L      ,
-    "att2"     , 1L             , 0L      , 0L      , 1L      , 1L      ,
-    "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
-  )
-
-  expect_error(
-    check_constraint_data(
-      constraints = test_constraints,
-      pattern_identifier = "pattern"
-    ),
-    "`pattern_identifier` must be included in `constraints`"
-  )
-  expect_error(
-    check_constraint_data(
-      constraints = test_constraints,
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute_id"
-    ),
-    "`attribute_identifier` must be included in `constraints`"
-  )
-  expect_error(
-    check_constraint_data(
-      constraints = test_constraints,
-      pattern_identifier = NULL,
-      attribute_identifier = "attribute",
-      classification_identifier = "status"
-    ),
-    "`classification_identifier` must be included in `constraints`"
-  )
   expect_error(
     check_constraint_data(
       constraints = tibble::tibble()
@@ -39,120 +7,114 @@ test_that("check_constraint_data", {
     "`constraints` must be a non-empty data frame; not list"
   )
 
-  error_constraints <- tibble::tribble(
-    ~attribute , ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
-    NA         , 1L             , 1L      , 1L      , 0L      , 0L      ,
-    "att1"     , 0L             , 0L      , 0L      , 0L      , 0L      ,
-    "att2"     , 1L             , 0L      , 0L      , 1L      , 1L      ,
-    "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
+  expect_error(
+    check_constraint_data(
+      constraints = tibble::tribble(
+        ~attribute , ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
+        NA         , 1L             , 1L      , 1L      , 0L      , 0L      ,
+        "att1"     , 0L             , 0L      , 0L      , 0L      , 0L      ,
+        "att2"     , 1L             , 0L      , 0L      , 1L      , 1L      ,
+        "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
+      )
+    ),
+    "`attribute` must contain only character strings"
   )
 
   expect_error(
     check_constraint_data(
-      constraints = error_constraints,
-      attribute_identifier = "attribute"
+      constraints = tibble::tribble(
+        ~attribute , ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
+        "att1"     , NA             , 1L      , 1L      , 0L      , 0L      ,
+        "att1"     , 0L             , 0L      , 0L      , 0L      , 0L      ,
+        "att2"     , 1L             , 0L      , 0L      , 1L      , 1L      ,
+        "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
+      )
     ),
-    "`attribute_identifier` must contain only character strings"
-  )
-
-  error_constraints2 <- tibble::tribble(
-    ~attribute , ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
-    "att1"     , NA             , 1L      , 1L      , 0L      , 0L      ,
-    "att1"     , 0L             , 0L      , 0L      , 0L      , 0L      ,
-    "att2"     , 1L             , 0L      , 0L      , 1L      , 1L      ,
-    "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
+    "`classification` must contain only numeric values of 0 or 1"
   )
 
   expect_error(
     check_constraint_data(
-      constraints = error_constraints2,
-      classification_identifier = "classification"
+      constraints = tibble::tribble(
+        ~classification, ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
+        1L             , 1L      , 1L      , 0L      , 0L      ,
+        0L             , 0L      , 0L      , 0L      , 0L      ,
+        1L             , 0L      , 0L      , 1L      , 1L      ,
+        0L             , 0L      , 0L      , 0L      , 0L
+      )
     ),
-    "`classification_identifier` must contain only numeric values of 0 or 1"
+    "`attribute` must be included in `constraints`"
+  )
+
+  test_constraints2 <- tibble::tribble(
+    ~attribute , ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
+    "att1"     , 1L      , 1L      , 0L      , 0L      ,
+    "att1"     , 0L      , 0L      , 0L      , 0L      ,
+    "att2"     , 0L      , 0L      , 1L      , 1L      ,
+    "att2"     , 0L      , 0L      , 0L      , 0L
+  )
+
+  expect_error(
+    check_constraint_data(
+      constraints = tibble::tribble(
+        ~attribute , ~item_1 , ~item_2 , ~item_3 , ~item_4 ,
+        "att1"     , 1L      , 1L      , 0L      , 0L      ,
+        "att1"     , 0L      , 0L      , 0L      , 0L      ,
+        "att2"     , 0L      , 0L      , 1L      , 1L      ,
+        "att2"     , 0L      , 0L      , 0L      , 0L
+      )
+    ),
+    "`classification` must be included in `constraints`"
   )
 
 })
 
 test_that("check_threshold_data", {
 
-  test_thresholds <- tibble::tribble(
-    ~classification , ~threshold ,
-    1L              , 0.70       ,
-    0L              , 0.30
-  )
-
   expect_error(
     check_threshold_data(
-      thresholds = test_thresholds,
-      classification_identifier = "status"
+      thresholds = tibble::tribble(
+        ~classification , ~tau ,
+        NA              , 0.70       ,
+        0L              , 0.30
+      )
     ),
-    "`classification_identifier` must be included in `thresholds`"
+    "`classification` must contain only numeric values of 0 or 1"
   )
+
   expect_error(
     check_threshold_data(
-      thresholds = test_thresholds,
-      classification_identifier = "classification",
-      threshold_identifier = "tau"
+      thresholds = tibble::tribble(
+        ~classification , ~tau ,
+        1L              , 1.10       ,
+        0L              , 0.30
+      )
     ),
-    "`threshold_identifier` must be included in `thresholds`"
-  )
-
-  error_thresholds <- tibble::tribble(
-    ~classification , ~threshold ,
-    NA              , 0.70       ,
-    0L              , 0.30
+    "`tau` must contain only numeric values between 0 and 1"
   )
 
   expect_error(
     check_threshold_data(
-      thresholds = error_thresholds,
-      classification_identifier = "classification"
+      thresholds = tibble::tribble(
+        ~classification , ~tau ,
+        1L              , 0.70       ,
+        1L              , 0.60       ,
+        0L              , 0.30
+      )
     ),
-    "`classification_identifier` must contain only numeric values of 0 or 1"
-  )
-
-  error_thresholds2 <- tibble::tribble(
-    ~classification , ~threshold ,
-    1L              , 1.10       ,
-    0L              , 0.30
+    "`thresholds` must contain only one tau value per classification"
   )
 
   expect_error(
     check_threshold_data(
-      thresholds = error_thresholds2,
-      threshold_identifier = "threshold"
-    ),
-    "`threshold_identifier` must contain only numeric values between 0 and 1"
-  )
-
-  error_thresholds3 <- tibble::tribble(
-    ~classification , ~threshold ,
-    1L              , 0.70       ,
-    1L              , 0.60       ,
-    0L              , 0.30
-  )
-
-  expect_error(
-    check_threshold_data(
-      thresholds = error_thresholds3,
-      classification_identifier = "classification"
-    ),
-    "`thresholds` must contain only one threshold value per classification"
-  )
-
-  error_thresholds4 <- tibble::tribble(
-    ~classification , ~threshold ,
-    1L              , 0.30       ,
-    0L              , 0.70
-  )
-
-  expect_error(
-    check_threshold_data(
-      thresholds = error_thresholds4,
-      classification_identifier = "classification"
+      thresholds = tibble::tribble(
+        ~classification , ~tau ,
+        1L              , 0.30 ,
+        0L              , 0.70
+      )
     ),
     paste(
-      "`thresholds` must contain threshold values that are non-decreasing",
+      "`thresholds` must contain tau values that are non-decreasing",
       "with increasing classification values"
     )
   )
@@ -176,18 +138,18 @@ test_that("check_constraints", {
     "att2"     , 0L             , 0L      , 0L      , 0L      , 0L
   )
   test_thresholds <- tibble::tribble(
-    ~classification , ~threshold ,
-    1L              , 0.70       ,
+    ~classification , ~tau ,
+    1L              , 0.70 ,
     0L              , 0.30
   )
   test_thresholds2 <- tibble::tribble(
-    ~classification , ~threshold ,
+    ~classification , ~tau ,
     1L              , 0.70
   )
   test_thresholds3 <- tibble::tribble(
-    ~classification , ~threshold ,
-    2L              , 0.90       ,
-    1L              , 0.70       ,
+    ~classification , ~tau ,
+    2L              , 0.90 ,
+    1L              , 0.70 ,
     0L              , 0.30
   )
 
@@ -216,5 +178,5 @@ test_that("check_constraints", {
   expect_equal(names(cleaned_constraints$patterns),
                c("pattern", "item_1", "item_2", "item_3", "item_4"))
   expect_equal(names(cleaned_constraints$constraints),
-               c("pattern", "att", "class", "tau"))
+               c("pattern", "attribute", "classification", "tau"))
 })

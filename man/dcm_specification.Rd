@@ -9,7 +9,8 @@ dcm_specification(
   qmatrix_meta = list(),
   measurement_model = measurement(),
   structural_model = structural(),
-  priors = dcmprior()
+  priors = dcmprior(),
+  scoring_constraint = scoring()
 )
 }
 \arguments{
@@ -24,6 +25,8 @@ dcm_specification(
 \item{structural_model}{A \link[=structural-model]{structural model} object.}
 
 \item{priors}{A \link[=prior]{prior} object.}
+
+\item{scoring_constraint}{A \link[=scoring-constraint]{scoring constraint} object.}
 }
 \value{
 A \code{dcm_specification} object.
@@ -48,7 +51,8 @@ dcm_specification(qmatrix = qmatrix,
                                       item_names = 1:15),
                   measurement_model = lcdm(),
                   structural_model = unconstrained(),
-                  priors = default_dcm_priors(lcdm(), unconstrained()))
+                  priors = default_dcm_priors(lcdm(), unconstrained()),
+                  scoring_constraint = none())
 }
 \seealso{
 \code{\link[=dcm_specify]{dcm_specify()}}.

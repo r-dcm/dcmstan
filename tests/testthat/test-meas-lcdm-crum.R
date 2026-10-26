@@ -225,7 +225,7 @@ test_that("lcdm with posterior-space constraints works", {
       ),
       thresholds = tibble::tibble(
         classification = c(1L, 0L),
-        threshold = c(0.70, 0.30)
+        tau = c(0.70, 0.30)
       )
     )
   )
@@ -249,7 +249,7 @@ test_that("crum with posterior-space constraints works", {
       ),
       thresholds = tibble::tibble(
         classification = c(1L, 0L),
-        threshold = c(0.70, 0.30)
+        tau = c(0.70, 0.30)
       )
     )
   )

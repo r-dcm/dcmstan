@@ -28,7 +28,8 @@
 #'
 #' model_spec <- dcm_specify(qmatrix = qmatrix,
 #'                           measurement_model = lcdm(),
-#'                           structural_model = unconstrained())
+#'                           structural_model = unconstrained(),
+#'                           scoring_constraint = none())
 #'
 #' stan_data(model_spec, data = data)
 stan_data <- S7::new_generic("stan_data", "x")
@@ -251,11 +252,12 @@ S7::method(extra_data, POSTERIOR) <- function(x, dcm_spec) {
   )
 
   cnst_data <- constraint_args$constraints |>
-    dplyr::select(pattern, att, tau)
+    dplyr::select(.data$pattern, .data$attribute, .data$tau)
 
   class_00_cnst_data <- constraint_args$constraints |>
-    dplyr::select(pattern, att, class, tau) |>
-    dplyr::filter(class == 0L) |>
+    dplyr::select(.data$pattern, .data$attribute, .data$classification,
+                  .data$tau) |>
+    dplyr::filter(.data$classification == 0L) |>
     tibble::rowid_to_column()
   if (nrow(class_00_cnst_data) > 0) {
     class_00_ragged_array <- cnst_data |>
@@ -271,7 +273,7 @@ S7::method(extra_data, POSTERIOR) <- function(x, dcm_spec) {
     class_00_stan_data <- list(
       R_0 = dplyr::n_distinct(class_00_cnst_data$pattern),
       N_0 = nrow(class_00_cnst_data),
-      aa_0 = as.integer(class_00_cnst_data$att),
+      aa_0 = as.integer(class_00_cnst_data$attribute),
       rr_0 = as.integer(class_00_cnst_data$pattern),
       start_0 = class_00_ragged_array$start,
       num_0 = class_00_ragged_array$num,
@@ -282,8 +284,9 @@ S7::method(extra_data, POSTERIOR) <- function(x, dcm_spec) {
   }
 
   class_01_cnst_data <- constraint_args$constraints |>
-    dplyr::select(pattern, att, class, tau) |>
-    dplyr::filter(class == 1L) |>
+    dplyr::select(.data$pattern, .data$attribute, .data$classification,
+                  .data$tau) |>
+    dplyr::filter(.data$classification == 1L) |>
     tibble::rowid_to_column()
   if (nrow(class_01_cnst_data) > 0) {
     class_01_ragged_array <- cnst_data |>
@@ -299,7 +302,7 @@ S7::method(extra_data, POSTERIOR) <- function(x, dcm_spec) {
     class_01_stan_data <- list(
       R_1 = dplyr::n_distinct(class_01_cnst_data$pattern),
       N_1 = nrow(class_01_cnst_data),
-      aa_1 = as.integer(class_01_cnst_data$att),
+      aa_1 = as.integer(class_01_cnst_data$attribute),
       rr_1 = as.integer(class_01_cnst_data$pattern),
       start_1 = class_01_ragged_array$start,
       num_1 = class_01_ragged_array$num,

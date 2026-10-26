@@ -34,7 +34,8 @@
 #'
 #' model_spec <- dcm_specify(qmatrix = qmatrix,
 #'                           measurement_model = lcdm(),
-#'                           structural_model = unconstrained())
+#'                           structural_model = unconstrained(),
+#'                           scoring_constraint = none())
 #'
 #' stan_code(model_spec)
 stan_code <- S7::new_generic("stan_code", "x")
@@ -216,8 +217,8 @@ S7::method(stan_data_code, POSTERIOR) <- function(x) {
     .trim = FALSE
   )
 
-  add_code_00 <- any(x@constraint_args$constraints$class == 0)
-  add_code_01 <- any(x@constraint_args$constraints$class == 1)
+  add_code_00 <- any(x@constraint_args$constraints$classification == 0)
+  add_code_01 <- any(x@constraint_args$constraints$classification == 1)
 
   code <- glue::glue(
     "  int<lower=1> A;                      // number of attributes",
@@ -283,8 +284,8 @@ S7::method(stan_transformed_parameters_code, POSTERIOR) <- function(x) {
     .close = "$"
   )
 
-  add_code_00 <- any(x@constraint_args$constraints$class == 0)
-  add_code_01 <- any(x@constraint_args$constraints$class == 1)
+  add_code_00 <- any(x@constraint_args$constraints$classification == 0)
+  add_code_01 <- any(x@constraint_args$constraints$classification == 1)
 
   code <- glue::glue(
     "  // posterior mastery probabilities",
@@ -332,8 +333,8 @@ S7::method(stan_model_code, POSTERIOR) <- function(x) {
     "  target += sum(log_inv_logit(200 * (prob_resp_attr_1 - tau_1)));"
   )
 
-  add_code_00 <- any(x@constraint_args$constraints$class == 0)
-  add_code_01 <- any(x@constraint_args$constraints$class == 1)
+  add_code_00 <- any(x@constraint_args$constraints$classification == 0)
+  add_code_01 <- any(x@constraint_args$constraints$classification == 1)
 
   code <- glue::glue(
     if (add_code_00) glue::glue("{class_00}"),

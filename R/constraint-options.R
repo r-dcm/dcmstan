@@ -1,4 +1,4 @@
-#' Choices for constraint specifications
+#' Choices for scoring model constraint specifications
 #'
 #' @returns A named character vector.
 #' @rdname constraint-choices
