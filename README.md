@@ -34,9 +34,9 @@ classification models. Using dcmstan, you can:
   with `stan_code()`
 
 dcmstan is used as a backend for generating the Stan code needed to
-estimate and evaluate with the [measr](https://measr.info) package. If
-you use measr to estimate your models, you will not need to use dcmstan
-to generate Stan code yourself.
+estimate and evaluate with the [measr](https://measr.r-dcm.org) package.
+If you use measr to estimate your models, you will not need to use
+dcmstan to generate Stan code yourself.
 
 ## Installation
 
