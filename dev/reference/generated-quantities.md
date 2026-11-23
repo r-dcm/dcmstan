@@ -68,7 +68,7 @@ and widely applicable information criterion in singular learning theory.
 ``` r
 generated_quantities(loglik = TRUE)
 #> <dcmstan::GQS>
-#>  @ model_args:List of 3
+#>  @ model_args: List of 3
 #>  .. $ loglik       : logi TRUE
 #>  .. $ probabilities: logi FALSE
 #>  .. $ ppmc         : logi FALSE
