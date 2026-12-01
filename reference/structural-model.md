@@ -130,24 +130,24 @@ independent()
 loglinear()
 #> <dcmstan::LOGLINEAR>
 #>  @ model     : chr "loglinear"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ max_interaction: num Inf
 
 loglinear(max_interaction = 1)
 #> <dcmstan::LOGLINEAR>
 #>  @ model     : chr "loglinear"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ max_interaction: num 1
 
 hdcm(hierarchy = "att1 -> att2 -> att3")
 #> <dcmstan::HDCM>
 #>  @ model     : chr "hdcm"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ hierarchy: chr "att1 -> att2 -> att3"
 
 bayesnet(hierarchy = "att1 -> att2 -> att3")
 #> <dcmstan::BAYESNET>
 #>  @ model     : chr "bayesnet"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ hierarchy: chr "att1 -> att2 -> att3"
 ```

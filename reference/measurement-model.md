@@ -157,13 +157,13 @@ models](https://dcmstan.r-dcm.org/reference/structural-model.md).
 lcdm()
 #> <dcmstan::LCDM>
 #>  @ model     : chr "lcdm"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ max_interaction: num Inf
 
 lcdm(max_interaction = 3)
 #> <dcmstan::LCDM>
 #>  @ model     : chr "lcdm"
-#>  @ model_args:List of 1
+#>  @ model_args: List of 1
 #>  .. $ max_interaction: num 3
 
 dina()
