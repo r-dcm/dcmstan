@@ -192,3 +192,181 @@ test_that("check hierarchy names in specification", {
     dcm_specification
   ))
 })
+
+test_that("constraints work with converging and diverging hierarchies", {
+  # `c` is both converging (parents a, b) and diverging (children d, e), and
+  # attributes have unequal numbers of children/parents (f has 3 parents).
+  hier <- "a -> c; b -> c; c -> d; c -> e; a -> f; b -> f; e -> f"
+  qmatrix <- tibble::tibble(
+    item = paste0("item", 1:12),
+    a = c(1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0),
+    b = c(0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0),
+    c = c(0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1),
+    d = c(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+    e = c(0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1),
+    f = c(0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0)
+  )
+
+  hier_type <- determine_hierarchy_type(hier)
+  expect_equal(
+    hier_type$type[match(c("a", "b", "c", "f"), hier_type$attribute)],
+    c("diverging", "diverging", "complex", "converging")
+  )
+
+  spec <- dcm_specify(
+    qmatrix,
+    identifier = "item",
+    measurement_model = lcdm(),
+    structural_model = hdcm(hier)
+  )
+  att_names <- spec@qmatrix_meta$attribute_names
+
+  # items measuring all children of a diverging/complex attribute:
+  # {c, f} for a and b, {d, e} for c
+  expect_identical(
+    hierarchy_peer_items(
+      hier_type,
+      types = c("diverging", "complex"),
+      relatives = "children",
+      qmatrix = spec@qmatrix,
+      att_names = att_names
+    ),
+    c(7L, 8L, 12L)
+  )
+  # items measuring all parents of a converging/complex attribute:
+  # {a, b} for c, {a, b, e} for f
+  expect_identical(
+    hierarchy_peer_items(
+      hier_type,
+      types = c("converging", "complex"),
+      relatives = "parents",
+      qmatrix = spec@qmatrix,
+      att_names = att_names
+    ),
+    c(9L, 10L)
+  )
+
+  for (meas in list(lcdm(), crum())) {
+    spec <- dcm_specify(
+      qmatrix,
+      identifier = "item",
+      measurement_model = meas,
+      structural_model = hdcm(hier)
+    )
+    code <- expect_no_error(stan_code(spec))
+    params <- grep("^\\s*real", strsplit(code, "\n")[[1]], value = TRUE)
+    expect_false(anyDuplicated(params) > 0)
+
+    interactions <- grep("l\\d+_[2-9]", params, value = TRUE)
+    if (S7::S7_inherits(meas, LCDM)) {
+      expect_gt(length(interactions), 0)
+    }
+  }
+})
+
+test_that("constraints work with uneven numbers of children or parents", {
+  # Hierarchies from a randomized parity run where LCDM and C-RUM `stan_code()`
+  # errored ("Can't convert a character vector to a symbol.") because
+  # attributes had unequal numbers of children or parents.
+  make_qmatrix <- function(atts, multi) {
+    rows <- c(as.list(atts), multi)
+    q <- t(vapply(rows, \(r) as.integer(atts %in% r), integer(length(atts))))
+    colnames(q) <- atts
+    tibble::add_column(
+      tibble::as_tibble(q),
+      item = paste0("item", seq_len(nrow(q))),
+      .before = 1
+    )
+  }
+
+  cases <- list(
+    # att2 has 3 children, att1 has 2
+    list(
+      hierarchy = paste(
+        "att1 -> att6; att1 <- att2; beta2 -> att6; att1 -> att5;",
+        "m.n <- att2; beta2 <- att2"
+      ),
+      atts = c("att1", "att2", "att5", "att6", "beta2", "m.n"),
+      multi = list(
+        c("att1", "m.n", "beta2"),
+        c("att5", "att6"),
+        c("att1", "beta2"),
+        c("att2", "att5")
+      )
+    ),
+    # m.n has 3 parents, alpha and att2 have 2
+    list(
+      hierarchy = paste(
+        "m.n <- Zed; att4 -> alpha; att2 <- att4; alpha -> m.n;",
+        "att5 -> alpha; att2 <- Zed; m.n <- att5"
+      ),
+      atts = c("Zed", "alpha", "att2", "att4", "att5", "m.n"),
+      multi = list(
+        c("Zed", "alpha", "att5"),
+        c("att4", "att5"),
+        c("att4", "Zed"),
+        c("m.n", "att2")
+      )
+    ),
+    # att2 has 3 parents, att1 has 2
+    list(
+      hierarchy = paste0(
+        "beta2 -> att2\natt1 -> att2\nZed -> att1\n",
+        "att3 -> att2\natt5 -> att1"
+      ),
+      atts = c("Zed", "att1", "att2", "att3", "att5", "beta2"),
+      multi = list(
+        c("beta2", "att1", "att3"),
+        c("Zed", "att5"),
+        c("att2", "att3")
+      )
+    )
+  )
+
+  for (case in cases) {
+    qmatrix <- make_qmatrix(case$atts, case$multi)
+    for (meas in list(lcdm(), crum())) {
+      spec <- dcm_specify(
+        qmatrix,
+        identifier = "item",
+        measurement_model = meas,
+        structural_model = hdcm(case$hierarchy)
+      )
+      code <- expect_no_error(stan_code(spec))
+      params <- grep("^\\s*real", strsplit(code, "\n")[[1]], value = TRUE)
+      expect_false(anyDuplicated(params) > 0)
+    }
+  }
+
+  # diverging side with uneven children (first hierarchy):
+  # att2 -> {att1, m.n, beta2} is item 7, att1 -> {att5, att6} is item 8
+  case <- cases[[1]]
+  spec <- dcm_specify(
+    make_qmatrix(case$atts, case$multi),
+    identifier = "item",
+    measurement_model = lcdm(),
+    structural_model = hdcm(case$hierarchy)
+  )
+  hier_type <- determine_hierarchy_type(case$hierarchy)
+  expect_identical(
+    hierarchy_peer_items(
+      hier_type,
+      types = c("diverging", "complex"),
+      relatives = "children",
+      qmatrix = spec@qmatrix,
+      att_names = spec@qmatrix_meta$attribute_names
+    ),
+    c(7L, 8L)
+  )
+  # converging: att6 -> {att1, beta2} is measured by items 7 and 9
+  expect_identical(
+    hierarchy_peer_items(
+      hier_type,
+      types = c("converging", "complex"),
+      relatives = "parents",
+      qmatrix = spec@qmatrix,
+      att_names = spec@qmatrix_meta$attribute_names
+    ),
+    c(7L, 9L)
+  )
+})
