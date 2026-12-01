@@ -20,7 +20,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/r-dcm/dcmstan/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/r-dcm/dcmstan/blob/v0.1.1/DESCRIPTION)
 
 Thompson W, Hoover J, Jimenez A (2026). *dcmstan: Generate 'Stan' Code
 for Diagnostic Classification Models*. R package version 0.1.1,
