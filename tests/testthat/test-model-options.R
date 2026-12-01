@@ -12,7 +12,7 @@ test_that("structural models have functions", {
     expect_true(inherits(eval(rlang::sym(s_choice[i])), "function"))
     if (s_choice[i] == "bayesnet") {
       mod_args <- list(
-        hierarchy = ggdag::tidy_dagitty(" dag { x -> y }"),
+        hierarchy = "x -> y",
         att_labels = tibble::tibble(
           att = c("att1", "att2"),
           att_labels = c("Test 1", "Test 2")

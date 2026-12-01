@@ -23,9 +23,10 @@ bayesnet(hierarchy = NULL)
 \item{max_interaction}{For the log-linear structural model, the highest
 structural-level interaction to include in the model.}
 
-\item{hierarchy}{Optional. If present, the quoted attribute hierarchy. See
-\code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-how to draw the attribute hierarchy.}
+\item{hierarchy}{Optional. If present, the quoted attribute hierarchy.
+Dependencies are specified with \verb{->} or \verb{<-} (e.g., \code{"A1 -> A2 -> A3"}).
+See the \href{https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html}{attribute hierarchies article}
+for details on specifying a hierarchy.}
 }
 \value{
 A structural model object.
