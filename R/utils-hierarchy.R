@@ -19,23 +19,21 @@ check_hierarchy <- function(
 
   check_string(x)
 
-  g <- glue::glue(" graph { <x> } ", .open = "<", .close = ">")
-  g <- dagitty::dagitty(g)
+  g <- parse_hierarchy(x, arg = arg, call = call)
 
-  if (nrow(dagitty::edges(g)) == 0) {
+  if (nrow(g$edges) == 0) {
     return(invisible(NULL))
   }
 
-  hierarchy <- glue::glue(" dag { <x> } ", .open = "<", .close = ">")
-  hierarchy <- ggdag::tidy_dagitty(hierarchy)
+  if (any(g$edges$type == "--")) {
+    rdcmchecks::abort_bad_argument(
+      arg = arg,
+      must = "only include directed edges (`->` or `<-`)",
+      call = call
+    )
+  }
 
-  cycle_flag <- !dagitty::isAcyclic(g)
-
-  bidirectional_flag <- hierarchy |>
-    tibble::as_tibble() |>
-    dplyr::filter(.data$direction == "<->")
-
-  if (nrow(bidirectional_flag) > 0 || cycle_flag) {
+  if (any(g$edges$type == "<->") || !hierarchy_is_acyclic(g)) {
     rdcmchecks::abort_bad_argument(
       arg = arg,
       must = "not be cyclical",
@@ -58,14 +56,11 @@ check_hierarchy_names <- function(
   check_string(x)
   check_character(attribute_names)
 
-  g <- dagitty::dagitty(glue::glue("dag {{ {x} }}"))
-  hier_names <- if (nrow(dagitty::edges(g)) == 0) {
+  g <- parse_hierarchy(x, arg = arg, call = call)
+  hier_names <- if (nrow(g$edges) == 0) {
     x
   } else {
-    g |>
-      ggdag::as_tidy_dagitty() |>
-      tibble::as_tibble() |>
-      dplyr::pull("name")
+    g$nodes
   }
 
   extr_hier <- setdiff(hier_names, attribute_names)
@@ -109,17 +104,16 @@ replace_hierarchy_names <- function(x, attribute_names) {
 }
 
 calculate_imatrix <- function(hierarchy) {
-  g <- glue::glue(" graph { <hierarchy> } ", .open = "<", .close = ">")
-  g <- dagitty::dagitty(g)
+  g <- parse_hierarchy(hierarchy)
 
   i_matrix <- matrix(
     data = 0L,
-    nrow = length(names(g)),
-    ncol = length(names(g)),
-    dimnames = list(names(g), names(g))
+    nrow = length(g$nodes),
+    ncol = length(g$nodes),
+    dimnames = list(g$nodes, g$nodes)
   )
-  for (i in names(g)) {
-    i_matrix[dagitty::children(g, i), i] <- 1L
+  for (i in g$nodes) {
+    i_matrix[hierarchy_children(g, i), i] <- 1L
   }
 
   as.data.frame(i_matrix)
@@ -172,15 +166,13 @@ determine_hierarchy_type <- function(x, allow_null = TRUE) {
 
   check_string(x)
 
-  g <- glue::glue(" graph { <x> } ", .open = "<", .close = ">")
-  g <- dagitty::dagitty(g)
+  g <- parse_hierarchy(x)
 
-  if (nrow(dagitty::edges(g)) == 0) {
+  if (nrow(g$edges) == 0) {
     return(invisible(NULL))
   }
 
-  hierarchy <- glue::glue(" dag { <x> } ", .open = "<", .close = ">")
-  hierarchy <- ggdag::tidy_dagitty(hierarchy)
+  hierarchy <- hierarchy_tidy(g)
 
   atts <- hierarchy |>
     tibble::as_tibble() |>
@@ -303,9 +295,11 @@ determine_hierarchy_type <- function(x, allow_null = TRUE) {
 #'
 #' @param meas_params A tibble containing the measurement parameters for the
 #'   model.
-#' @param hierarchy If present, the quoted attribute hierarchy. See
-#'   \code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-#'   how to draw the attribute hierarchy.
+#' @param hierarchy If present, the quoted attribute hierarchy.
+#'   Dependencies are specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`).
+#'   See the [attribute hierarchies
+#'   article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+#'   for details on specifying a hierarchy.
 #' @param qmatrix A Q-matrix specifying which attributes are measured by which
 #'   items.
 #' @param att_names Vector of attribute names, as in the

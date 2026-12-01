@@ -99,15 +99,8 @@ S7::method(create_profiles, HDCM) <-
     }
 
     hierarchy <- x@model_args$hierarchy
-    hierarchy_tib <- glue::glue(
-      " dag { <x@model_args$hierarchy> } ",
-      .open = "<",
-      .close = ">"
-    )
-    hierarchy_tib <- ggdag::tidy_dagitty(hierarchy_tib)
-    hier_atts <- ggdag::pull_dag_data(hierarchy_tib) |>
-      dplyr::pull("name") |>
-      unique()
+    hierarchy_tib <- hierarchy_tidy(hierarchy)
+    hier_atts <- unique(hierarchy_tib$name)
 
     if (is.null(attributes)) {
       att_order <- hier_atts

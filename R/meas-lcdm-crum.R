@@ -14,9 +14,11 @@
 #' @param max_interaction The highest level interaction that should be included
 #'   in the model. For the \acronym{C-RUM}, this is always 1 (i.e., main effects
 #'   only).
-#' @param hierarchy Optional. If present, the quoted attribute hierarchy. See
-#'   \code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-#'   how to draw the attribute hierarchy.
+#' @param hierarchy Optional. If present, the quoted attribute hierarchy.
+#'   Dependencies are specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`).
+#'   See the [attribute hierarchies
+#'   article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+#'   for details on specifying a hierarchy.
 #'
 #' @returns A list with three element: `parameters`, `transformed_parameters`,
 #'   and `priors`.

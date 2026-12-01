@@ -15,6 +15,18 @@ test_that("check_hierarchy", {
   expect_s3_class(err, "rlang_error")
   expect_match(err$message, "not be cyclical")
 
+  err <- rlang::catch_cnd(check_hierarchy("x -- y -> z"))
+  expect_s3_class(err, "rlang_error")
+  expect_match(err$message, "only include directed edges")
+
+  err <- rlang::catch_cnd(check_hierarchy("x -> y, y -> z"))
+  expect_s3_class(err, "rlang_error")
+  expect_match(err$message, "valid hierarchy syntax")
+
+  err <- rlang::catch_cnd(hdcm("x -> y -> "))
+  expect_s3_class(err, "rlang_error")
+  expect_match(err$message, "`hierarchy` must use valid hierarchy syntax")
+
   expect_null(check_hierarchy("x -> y -> z"))
   expect_null(check_hierarchy(x = NULL, allow_null = TRUE))
   expect_null(check_hierarchy(x = "a ; b"))

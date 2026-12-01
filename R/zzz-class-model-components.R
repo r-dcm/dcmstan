@@ -176,9 +176,11 @@ ncrum <- function() {
 #'
 #' @param max_interaction For the log-linear structural model, the highest
 #' structural-level interaction to include in the model.
-#' @param hierarchy Optional. If present, the quoted attribute hierarchy. See
-#'   \code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-#'   how to draw the attribute hierarchy.
+#' @param hierarchy Optional. If present, the quoted attribute hierarchy.
+#'   Dependencies are specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`).
+#'   See the [attribute hierarchies
+#'   article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+#'   for details on specifying a hierarchy.
 #'
 #' @returns A structural model object.
 #'

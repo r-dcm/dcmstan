@@ -15,9 +15,11 @@
 #' @param item_names Vector of item names, as in the
 #'   `qmatrix_meta$item_names` of a [\acronym{DCM}
 #'   specification][dcm_specify()].
-#' @param hierarchy Optional. If present, the quoted attribute hierarchy. See
-#'   \code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-#'   how to draw the attribute hierarchy.
+#' @param hierarchy Optional. If present, the quoted attribute hierarchy.
+#'   Dependencies are specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`).
+#'   See the [attribute hierarchies
+#'   article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+#'   for details on specifying a hierarchy.
 #' @param rename_attributes Logical. Should the output rename the attributes to
 #'   have consistent and generic names (e.g., `att1`, `att2`; `TRUE`), or keep
 #'   the original attributes names in the Q-matrix (`FALSE`, the default).
@@ -116,9 +118,7 @@ lcdm_parameters <- function(
     dplyr::mutate(coefficient = as.character(.data$coefficient))
 
   if (!is.null(hierarchy) && max_interaction > 1) {
-    filtered_hierarchy <- glue::glue("dag {{ {hierarchy} }}") |>
-      ggdag::tidy_dagitty() |>
-      tibble::as_tibble() |>
+    filtered_hierarchy <- hierarchy_tidy(hierarchy) |>
       dplyr::filter(!is.na(.data$direction)) |>
       dplyr::select("name", "direction", "to") |>
       dplyr::mutate(name = att_names[.data$name], to = att_names[.data$to])
@@ -726,20 +726,17 @@ model_matrix_name_repair <- function(x) {
 #' Filter out nested parameters from the \acronym{LCDM}
 #'
 #' @param all_params Parameters returned by `lcdm_parameters()`.
-#' @param filtered_hierarchy A tibble, as returned by [ggdag::tidy_dagitty()].
+#' @param filtered_hierarchy A tibble with columns `name`, `direction`, and
+#'   `to`, as returned by `hierarchy_tidy()` and filtered to only edges.
 #'
 #' @returns A filtered `all_params` object.
 #' @noRd
 filter_hierarchy <- function(all_params, filtered_hierarchy) {
-  graph_def <- filtered_hierarchy |>
-    glue::glue_data("{name} {direction} {to}")
-  g <- glue::glue(
-    "graph {{ ",
-    "{paste(graph_def, collapse = '\n')} ",
-    "}}",
-    .sep = "\n"
-  ) |>
-    dagitty::dagitty()
+  g <- new_hierarchy_graph(
+    from = filtered_hierarchy$name,
+    to = filtered_hierarchy$to,
+    type = filtered_hierarchy$direction
+  )
 
   all_params |>
     tidyr::nest(dat = -"item_id") |>
@@ -767,10 +764,8 @@ filter_hierarchy <- function(all_params, filtered_hierarchy) {
             dplyr::pull("attributes")
 
           for (aa in item_atts) {
-            ancs <- dagitty::ancestors(g, aa) |>
-              tibble::as_tibble() |>
-              dplyr::filter(.data$value != aa, .data$value %in% item_atts) |>
-              dplyr::pull("value")
+            ancs <- hierarchy_ancestors(g, aa)
+            ancs <- ancs[ancs != aa & ancs %in% item_atts]
             if (!length(ancs)) {
               next
             }
@@ -804,9 +799,11 @@ filter_hierarchy <- function(all_params, filtered_hierarchy) {
 #' @param max_interaction For the LCDM, the highest level interaction that
 #'   should be included in the model. For the C-RUM, this is always 1 (i.e.,
 #'   main effects only).
-#' @param hierarchy If present, the quoted attribute hierarchy. See
-#'   \code{vignette("dagitty4semusers", package = "dagitty")} for a tutorial on
-#'   how to draw the attribute hierarchy.
+#' @param hierarchy If present, the quoted attribute hierarchy.
+#'   Dependencies are specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`).
+#'   See the [attribute hierarchies
+#'   article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+#'   for details on specifying a hierarchy.
 #' @param rename_attributes Logical. Should the output rename the attributes to
 #'   have consistent and generic names (e.g., `att1`, `att2`; `TRUE`), or keep
 #'   the original attributes names in the Q-matrix (`FALSE`, the default).
