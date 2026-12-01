@@ -309,120 +309,31 @@ determine_hierarchy_type <- function(x, allow_null = TRUE) {
 #' @returns An updated `meas_params` object.
 #' @noRd
 update_constraints <- function(meas_params, hierarchy, qmatrix, att_names) {
-  att_dict <- att_names |>
-    tibble::as_tibble() |>
-    dplyr::rename("new_name" = "value") |>
-    dplyr::mutate(name = names(att_names))
+  type_hierarchy <- determine_hierarchy_type(hierarchy)
 
-  type_hierarchy <- determine_hierarchy_type(hierarchy, qmatrix)
+  # Attributes that are both converging and diverging are typed as "complex",
+  # so they contribute to both the diverging and converging item sets.
+  diverging_items <- tibble::tibble(
+    item_id = hierarchy_peer_items(
+      type_hierarchy,
+      types = c("diverging", "complex"),
+      relatives = "children",
+      qmatrix = qmatrix,
+      att_names = att_names
+    ),
+    diverging = TRUE
+  )
 
-  diverging_peers <- type_hierarchy |>
-    dplyr::filter(.data$type == "diverging") |>
-    dplyr::select("attribute", "children") |>
-    tidyr::unnest("children") |>
-    dplyr::group_by(.data$attribute) |>
-    dplyr::mutate(child_num = dplyr::row_number()) |>
-    dplyr::ungroup() |>
-    dplyr::mutate(child_num = paste0("child", as.character(.data$child_num))) |>
-    dplyr::left_join(att_dict, by = c("attribute" = "name")) |>
-    dplyr::select(-"attribute") |>
-    dplyr::rename("attribute" = "new_name") |>
-    dplyr::left_join(att_dict, by = c("children" = "name")) |>
-    dplyr::select(-"children") |>
-    dplyr::rename("children" = "new_name") |>
-    tidyr::pivot_wider(names_from = "child_num", values_from = "children")
-
-  diverging_items <- tibble::tibble()
-
-  if (nrow(diverging_peers) > 0) {
-    for (nn in seq_len(nrow(diverging_peers))) {
-      tmp_diverging <- diverging_peers[nn, ]
-
-      tmp2 <- tmp_diverging |>
-        dplyr::select(-"attribute") |>
-        tidyr::pivot_longer(
-          cols = dplyr::everything(),
-          names_to = "child_num",
-          values_to = "att"
-        ) |>
-        dplyr::select(-"child_num")
-
-      possible_items <- qmatrix |>
-        tibble::rowid_to_column("item_id")
-
-      for (pp in seq_len(nrow(tmp2))) {
-        tmp_att <- tmp2$att[pp]
-
-        possible_items <- possible_items |>
-          dplyr::filter(!!sym(tmp_att) == 1)
-      }
-
-      possible_items <- possible_items |>
-        dplyr::select("item_id") |>
-        dplyr::mutate(diverging = TRUE)
-
-      diverging_items <- dplyr::bind_rows(diverging_items, possible_items)
-    }
-  }
-
-  if (nrow(diverging_items) == 0) {
-    diverging_items <- tibble::tibble(item_id = -9999, diverging = FALSE)
-  }
-
-  converging_peers <- type_hierarchy |>
-    dplyr::filter(.data$type == "converging") |>
-    dplyr::select("attribute", "parents") |>
-    tidyr::unnest("parents") |>
-    dplyr::group_by(.data$attribute) |>
-    dplyr::mutate(parent_num = dplyr::row_number()) |>
-    dplyr::ungroup() |>
-    dplyr::mutate(
-      parent_num = paste0("parent", as.character(.data$parent_num))
-    ) |>
-    dplyr::left_join(att_dict, by = c("attribute" = "name")) |>
-    dplyr::select(-"attribute") |>
-    dplyr::rename("attribute" = "new_name") |>
-    dplyr::left_join(att_dict, by = c("parents" = "name")) |>
-    dplyr::select(-"parents") |>
-    dplyr::rename("parent" = "new_name") |>
-    tidyr::pivot_wider(names_from = "parent_num", values_from = "parent")
-
-  converging_items <- tibble::tibble()
-
-  if (nrow(converging_peers) > 0) {
-    for (nn in seq_len(nrow(converging_peers))) {
-      tmp_converging <- converging_peers[nn, ]
-
-      tmp2 <- tmp_converging |>
-        dplyr::select(-"attribute") |>
-        tidyr::pivot_longer(
-          cols = dplyr::everything(),
-          names_to = "parent_num",
-          values_to = "att"
-        ) |>
-        dplyr::select(-"parent_num")
-
-      possible_items <- qmatrix |>
-        tibble::rowid_to_column("item_id")
-
-      for (pp in seq_len(nrow(tmp2))) {
-        tmp_att <- tmp2$att[pp]
-
-        possible_items <- possible_items |>
-          dplyr::filter(!!sym(tmp_att) == 1)
-      }
-
-      possible_items <- possible_items |>
-        dplyr::select("item_id") |>
-        dplyr::mutate(converging = TRUE)
-
-      converging_items <- dplyr::bind_rows(converging_items, possible_items)
-    }
-  }
-
-  if (nrow(converging_items) == 0) {
-    converging_items <- tibble::tibble(item_id = -9999, converging = FALSE)
-  }
+  converging_items <- tibble::tibble(
+    item_id = hierarchy_peer_items(
+      type_hierarchy,
+      types = c("converging", "complex"),
+      relatives = "parents",
+      qmatrix = qmatrix,
+      att_names = att_names
+    ),
+    converging = TRUE
+  )
 
   meas_params |>
     dplyr::left_join(diverging_items, by = "item_id") |>
@@ -449,4 +360,41 @@ update_constraints <- function(meas_params, hierarchy, qmatrix, att_names) {
       param_def = glue::glue("real{constraint} {param_name};")
     ) |>
     dplyr::select(-"diverging", -"converging")
+}
+
+#' Identify items that measure all peers of a converging or diverging attribute
+#'
+#' For each attribute of the requested hierarchy `types`, find the items that
+#' measure every one of its `relatives` (i.e., all children of a diverging
+#' attribute, or all parents of a converging attribute). Attributes can have
+#' different numbers of relatives, so each set is evaluated on its own.
+#'
+#' @param type_hierarchy A tibble, as returned by [determine_hierarchy_type()].
+#' @param types Character vector of hierarchy types to include.
+#' @param relatives Either `"children"` or `"parents"`.
+#' @param qmatrix A Q-matrix specifying which attributes are measured by which
+#'   items. Columns are the cleaned attribute names.
+#' @param att_names Named vector of attribute names; names are the original
+#'   (hierarchy) names and values are the cleaned (Q-matrix) names.
+#'
+#' @returns An integer vector of unique item ids (row numbers of `qmatrix`).
+#' @noRd
+hierarchy_peer_items <- function(
+  type_hierarchy,
+  types,
+  relatives,
+  qmatrix,
+  att_names
+) {
+  peer_sets <- type_hierarchy |>
+    dplyr::filter(.data$type %in% types) |>
+    dplyr::pull(relatives)
+
+  items <- lapply(peer_sets, function(peers) {
+    peers <- unname(att_names[peers[!is.na(peers)]])
+    measured <- as.matrix(qmatrix[, peers, drop = FALSE]) == 1
+    which(rowSums(measured) == length(peers))
+  })
+
+  sort(unique(as.integer(unlist(items))))
 }
