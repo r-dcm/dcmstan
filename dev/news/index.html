@@ -44,7 +44,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dcmstan-development-version">dcmstan (development version)<a class="anchor" aria-label="anchor" href="#dcmstan-development-version"></a></h2>
-</div>
+<ul><li>Fixed <code><a href="../reference/stan_code.html">stan_code()</a></code> for LCDM and C-RUM models with <code><a href="../reference/structural-model.html">hdcm()</a></code> when attributes in the hierarchy have unequal numbers of parents or children (e.g., an attribute that is both converging and diverging), which previously errored with “Can’t convert a character vector to a symbol.”</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="dcmstan-011">dcmstan 0.1.1<a class="anchor" aria-label="anchor" href="#dcmstan-011"></a></h2><p class="text-muted">CRAN release: 2026-11-30</p>
 <ul><li><p>Model identifiers are read-only after construction, including assignment of the existing value.</p></li>
