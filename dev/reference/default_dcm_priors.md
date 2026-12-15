@@ -37,7 +37,7 @@ default_dcm_priors(lcdm(), unconstrained())
 #> 1 intercept   NA          normal(0, 2)               
 #> 2 maineffect  NA          lognormal(0, 1)            
 #> 3 interaction NA          normal(0, 2)               
-#> 4 structural  Vc          dirichlet(rep_vector(1, C))
+#> 4 structural  NA          dirichlet(rep_vector(1, C))
 default_dcm_priors(dina(), independent())
 #> # A tibble: 3 × 3
 #>   type       coefficient prior      

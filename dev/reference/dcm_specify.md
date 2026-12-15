@@ -92,5 +92,5 @@ dcm_specify(qmatrix = qmatrix,
 #>   intercept ~ normal(0, 2)
 #>   maineffect ~ lognormal(0, 1)
 #>   interaction ~ normal(0, 2)
-#>   `Vc` ~ dirichlet(1, 1, 1, 1)
+#>   structural ~ dirichlet(1, 1, 1, 1)
 ```
