@@ -192,7 +192,7 @@ test_that("unconstrained default priors", {
     prior_tibble(unconstrained_priors()),
     tibble::tibble(
       type = c("structural"),
-      coefficient = "Vc",
+      coefficient = NA_character_,
       prior = c("dirichlet(rep_vector(1, C))")
     )
   )
@@ -234,7 +234,7 @@ test_that("hdcm default priors", {
     prior_tibble(hdcm_priors()),
     tibble::tibble(
       type = c("structural"),
-      coefficient = "Vc",
+      coefficient = NA_character_,
       prior = c("dirichlet(rep_vector(1, C))")
     )
   )

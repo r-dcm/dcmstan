@@ -215,7 +215,11 @@ dcm_specification <- S7::new_class(
         qmatrix = self@qmatrix,
         attributes = self@qmatrix_meta$attribute_names
       ),
-      get_parameters(self@structural_model, qmatrix = self@qmatrix)
+      get_parameters(
+        self@structural_model,
+        qmatrix = self@qmatrix,
+        attributes = self@qmatrix_meta$attribute_names
+      )
     )
 
     bad_type <- prior_tibble(self@priors) |>

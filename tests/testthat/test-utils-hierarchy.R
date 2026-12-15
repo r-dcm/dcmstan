@@ -382,3 +382,102 @@ test_that("constraints work with uneven numbers of children or parents", {
     c(7L, 9L)
   )
 })
+
+test_that("incidence matrix uses exact names and attribute order (#31)", {
+  # each case is a Q-matrix column order and a hierarchy between the attributes
+  expect_parent <- function(atts, hierarchy, child, parent) {
+    att_names <- rlang::set_names(paste0("att", seq_along(atts)), atts)
+    expected <- matrix(
+      0L,
+      nrow = length(atts),
+      ncol = length(atts),
+      dimnames = list(unname(att_names), unname(att_names))
+    )
+    expected[cbind(match(child, atts), match(parent, atts))] <- 1L
+    expect_equal(
+      as.matrix(calculate_imatrix(hierarchy, att_names = att_names)),
+      expected
+    )
+  }
+
+  # names that are part of "att" or of each other
+  expect_parent(c("a", "t"), "a -> t", "t", "a")
+  expect_parent(c("x", "xy"), "xy -> x", "x", "xy")
+  expect_parent(c("att2", "att1"), "att2 -> att1", "att1", "att2")
+  # columns are not in alphabetical order
+  expect_parent(c("b", "a"), "b -> a", "a", "b")
+  # special characters, and attributes with no edges
+  expect_parent(
+    c("my att", "m.n", "mxn"),
+    "\"my att\" -> m.n; mxn",
+    "m.n",
+    "my att"
+  )
+  # 10 or more attributes
+  expect_parent(
+    letters[1:11],
+    paste(letters[1:11], collapse = " -> "),
+    letters[2:11],
+    letters[1:10]
+  )
+})
+
+test_that("bayesnet generates the specified structural model (#31)", {
+  qmatrix <- data.frame(a = c(1, 0, 1), t = c(0, 1, 1))
+  spec <- dcm_specify(
+    qmatrix,
+    measurement_model = dina(),
+    structural_model = bayesnet("a -> t")
+  )
+  code <- trimws(strsplit(stan_code(spec), "\n")[[1]])
+  expect_true("real<lower=0> g2_11;" %in% code)
+  expect_identical(
+    grep("^Vc\\[", code, value = TRUE),
+    c(
+      "Vc[1] = (1 - inv_logit(g1_0)) * (1 - inv_logit(g2_0));",
+      "Vc[2] = inv_logit(g1_0) * (1 - inv_logit(g2_0 + g2_11));",
+      "Vc[3] = (1 - inv_logit(g1_0)) * inv_logit(g2_0);",
+      "Vc[4] = inv_logit(g1_0) * inv_logit(g2_0 + g2_11);"
+    )
+  )
+
+  qmatrix <- as.data.frame(diag(10))
+  names(qmatrix) <- letters[1:10]
+  spec <- dcm_specify(
+    qmatrix,
+    measurement_model = dina(),
+    structural_model = bayesnet(paste(letters[1:10], collapse = " -> "))
+  )
+  code <- trimws(strsplit(stan_code(spec), "\n")[[1]])
+  expect_identical(
+    grep("^real<lower=0> g", code, value = TRUE),
+    paste0("real<lower=0> g", 2:10, "_1", 1:9, ";")
+  )
+})
+
+test_that("saturated hierarchies quote names when needed (#31)", {
+  att_names <- rlang::set_names(
+    paste0("att", 1:3),
+    c("my att", "m.n", "\u00e9t\u00e9")
+  )
+  hierarchy <- saturated_bn(att_names)
+  expect_identical(
+    hierarchy,
+    paste(
+      "\"my att\" -> m.n",
+      "\"my att\" -> \"\u00e9t\u00e9\"",
+      "m.n -> \"\u00e9t\u00e9\"",
+      sep = "  "
+    )
+  )
+  expect_null(check_hierarchy_names(hierarchy, names(att_names)))
+
+  qmatrix <- as.data.frame(diag(3))
+  names(qmatrix) <- names(att_names)
+  spec <- dcm_specify(
+    qmatrix,
+    measurement_model = dina(),
+    structural_model = bayesnet()
+  )
+  expect_match(stan_code(spec), "g3_212;", fixed = TRUE)
+})

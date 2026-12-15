@@ -142,16 +142,10 @@ lcdm_parameters <- function(
   }
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attributes = gsub(
-          paste0("att", i),
-          names(att_names)[i],
-          .data$attributes
-        )
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attributes = restore_attribute_names(.data$attributes, att_names)
+    )
   }
 
   if (!rename_items) {
@@ -279,12 +273,10 @@ nida_parameters <- function(
     dplyr::select(attribute = "value", "type", "coefficient")
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attribute = gsub(paste0("att", i), names(att_names)[i], .data$attribute)
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attribute = restore_attribute_names(.data$attribute, att_names)
+    )
   }
 
   all_params
@@ -340,12 +332,10 @@ nido_parameters <- function(
     dplyr::select(attribute = "value", "type", "coefficient")
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attribute = gsub(paste0("att", i), names(att_names)[i], .data$attribute)
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attribute = restore_attribute_names(.data$attribute, att_names)
+    )
   }
 
   all_params
@@ -437,12 +427,10 @@ ncrum_parameters <- function(
     dplyr::select("item_id", "type", "attribute", "coefficient")
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attribute = gsub(paste0("att", i), names(att_names)[i], .data$attribute)
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attribute = restore_attribute_names(.data$attribute, att_names)
+    )
   }
 
   if (!rename_items) {
@@ -545,16 +533,10 @@ loglinear_parameters <- function(
     dplyr::mutate(coefficient = as.character(.data$coefficient))
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attributes = gsub(
-          paste0("att", i),
-          names(att_names)[i],
-          .data$attributes
-        )
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attributes = restore_attribute_names(.data$attributes, att_names)
+    )
   }
 
   all_params
@@ -594,15 +576,17 @@ bayesnet_parameters <- function(
         colnames(qmatrix[, -which(colnames(qmatrix) == identifier)])
       )
   } else if (is.null(names(att_names))) {
-    att_names <- rlang::set_names(att_names, att_names)
+    att_names <- paste0("att", seq_len(ncol(qmatrix) - 1)) |>
+      rlang::set_names(att_names)
   }
 
   if (is.null(hierarchy)) {
     hierarchy <- saturated_bn(att_names = att_names)
+  } else {
+    check_hierarchy_names(hierarchy, attribute_names = names(att_names))
   }
-  hierarchy <- replace_hierarchy_names(hierarchy, attribute_names = att_names)
 
-  i_matrix <- calculate_imatrix(hierarchy)
+  i_matrix <- calculate_imatrix(hierarchy, att_names = att_names)
 
   all_params <-
     stats::model.matrix(
@@ -679,28 +663,22 @@ bayesnet_parameters <- function(
     dplyr::select("profile_id", "type", "attributes", "coefficient") |>
     dplyr::mutate(
       type = dplyr::case_when(
-        grepl("_0", .data$coefficient) ~ "structural_intercept",
-        grepl("_1", .data$coefficient) ~ "structural_maineffect",
+        is.na(.data$attributes) ~ "structural_intercept",
+        !grepl("__", .data$attributes) ~ "structural_maineffect",
         .default = "structural_interaction"
       ),
       attributes = dplyr::case_when(
-        grepl("_0", .data$coefficient) ~
+        is.na(.data$attributes) ~
           paste0("att", gsub("g([0-9]+)_0", "\\1", .data$coefficient)),
         .default = .data$attributes
       )
     )
 
   if (!rename_attributes) {
-    for (i in seq_along(att_names)) {
-      all_params <- dplyr::mutate(
-        all_params,
-        attributes = gsub(
-          paste0("att", i),
-          names(att_names)[i],
-          .data$attributes
-        )
-      )
-    }
+    all_params <- dplyr::mutate(
+      all_params,
+      attributes = restore_attribute_names(.data$attributes, att_names)
+    )
   }
 
   all_params
@@ -720,6 +698,51 @@ model_matrix_name_repair <- function(x) {
   x <- tolower(x)
 
   x
+}
+
+
+#' Replace generic attribute names with the original names
+#'
+#' Each generic name is looked up exactly once, so the result does not depend on
+#' the number of attributes (e.g., `att1` vs. `att10`) or on whether the
+#' original names look like generic names.
+#'
+#' @param x A character vector of generic attribute names. Interactions are
+#'   separated by a double underscore (e.g., `"att1__att2"`).
+#' @param att_names A named vector of attribute names; names are the original
+#'   names and values are the generic names.
+#'
+#' @returns A character vector the same length as `x`.
+#' @noRd
+restore_attribute_names <- function(x, att_names) {
+  vapply(
+    strsplit(x, "__", fixed = TRUE),
+    \(atts) {
+      if (anyNA(atts)) {
+        return(NA_character_)
+      }
+      paste(names(att_names)[match(atts, att_names)], collapse = "__")
+    },
+    character(1)
+  )
+}
+
+
+#' Identify parameters that include a set of attributes
+#'
+#' @param x A character vector of generic attribute names. Interactions are
+#'   separated by a double underscore (e.g., `"att1__att2"`).
+#' @param atts A character vector of generic attribute names to look for.
+#'
+#' @returns A logical vector the same length as `x`. `TRUE` if the parameter
+#'   includes all of `atts`. Intercepts (i.e., `NA`) are always `FALSE`.
+#' @noRd
+has_attributes <- function(x, atts) {
+  vapply(
+    strsplit(x, "__", fixed = TRUE),
+    \(x_atts) all(atts %in% x_atts),
+    logical(1)
+  )
 }
 
 
@@ -773,7 +796,8 @@ filter_hierarchy <- function(all_params, filtered_hierarchy) {
             for (bb in ancs) {
               x <- x |>
                 dplyr::filter(
-                  !(grepl(aa, .data$attributes) & !grepl(bb, .data$attributes))
+                  !has_attributes(.data$attributes, aa) |
+                    has_attributes(.data$attributes, bb)
                 )
             }
           }
@@ -862,11 +886,10 @@ rename_parameters <- function(
 
   for (ii in seq_len(nrow(params_to_update))) {
     tmp_att <- params_to_update$attributes[ii]
-    tmp_att <- strsplit(tmp_att, "__")[[1]]
-    tmp_att <- paste0(tmp_att, collapse = ".*")
+    tmp_att <- strsplit(tmp_att, "__", fixed = TRUE)[[1]]
 
     tmp_replacement <- good_params |>
-      dplyr::filter(grepl(tmp_att, .data$attributes)) |>
+      dplyr::filter(has_attributes(.data$attributes, tmp_att)) |>
       tidyr::separate(
         col = "coefficient",
         into = c("item_param", "coefficient"),
@@ -916,8 +939,8 @@ rename_parameters <- function(
     dplyr::select("item_id", "type", "attributes", "coefficient") |>
     dplyr::mutate(
       type = dplyr::case_when(
-        grepl("_0", .data$coefficient) ~ "intercept",
-        grepl("_1", .data$coefficient) ~ "maineffect",
+        is.na(.data$attributes) ~ "intercept",
+        !grepl("__", .data$attributes) ~ "maineffect",
         TRUE ~ "interaction"
       )
     )

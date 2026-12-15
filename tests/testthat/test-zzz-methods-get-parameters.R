@@ -1813,3 +1813,148 @@ test_that("lcdm with a hierarchy works as intended", {
   spec_params <- get_parameters(dtmr_hdcm_spec)
   expect_snapshot(print(spec_params, n = 50))
 })
+
+# attribute names --------------------------------------------------------------
+test_that("attribute names are restored with 10 or more attributes (#31)", {
+  qmatrix <- as.data.frame(diag(11))
+  names(qmatrix) <- letters[1:11]
+
+  lcdm_params <- get_parameters(lcdm(max_interaction = 1), qmatrix = qmatrix)
+  crum_params <- get_parameters(crum(), qmatrix = qmatrix)
+  for (params in list(lcdm_params, crum_params)) {
+    params <- dplyr::filter(params, .data$type == "maineffect")
+    expect_identical(params$attributes, letters[1:11])
+    expect_identical(params$coefficient, paste0("l", 1:11, "_1", 1:11))
+  }
+
+  for (meas in list(nida(), nido())) {
+    params <- get_parameters(meas, qmatrix = qmatrix)
+    expect_identical(params$attribute, rep(letters[1:11], each = 2))
+  }
+
+  params <- get_parameters(ncrum(), qmatrix = qmatrix)
+  expect_identical(
+    params$attribute[params$type == "penalty"],
+    letters[1:11]
+  )
+
+  params <- loglinear_parameters(qmatrix[1:10, 1:10], max_interaction = 1) |>
+    dplyr::distinct(.data$attributes, .data$coefficient)
+  expect_setequal(
+    paste(params$attributes, params$coefficient),
+    paste0(letters[1:10], " g_1", 1:10)
+  )
+})
+
+test_that("attribute names can look like generic names (#31)", {
+  # names are swapped relative to their position in the Q-matrix
+  qmatrix <- data.frame(att2 = c(1, 0, 1), att1 = c(0, 1, 1))
+
+  params <- get_parameters(lcdm(), qmatrix = qmatrix)
+  expect_identical(
+    params$attributes,
+    c(NA, "att2", NA, "att1", NA, "att2", "att1", "att2__att1")
+  )
+  expect_identical(
+    params$coefficient[5:8],
+    c("l3_0", "l3_11", "l3_12", "l3_212")
+  )
+
+  for (meas in list(nida(), nido())) {
+    params <- get_parameters(meas, qmatrix = qmatrix)
+    expect_identical(params$attribute, rep(c("att2", "att1"), each = 2))
+  }
+
+  params <- get_parameters(ncrum(), qmatrix = qmatrix)
+  expect_identical(
+    params$attribute,
+    c(NA, "att2", NA, "att1", NA, "att2", "att1")
+  )
+
+  params <- get_parameters(loglinear(), qmatrix = qmatrix)
+  expect_identical(
+    params$attributes,
+    c("att2", "att1", "att2", "att1", "att2__att1")
+  )
+
+  params <- get_parameters(bayesnet("att2 -> att1"), qmatrix = qmatrix) |>
+    dplyr::distinct(.data$type, .data$attributes, .data$coefficient)
+  expect_setequal(
+    paste(params$attributes, params$coefficient),
+    c("att2 g1_0", "att1 g2_0", "att2 g2_11")
+  )
+})
+
+test_that("hierarchies only filter exact attribute matches (#31)", {
+  # the second attribute is a prerequisite of the first. This should not affect
+  # the tenth attribute, even though "att1" appears in "att10"
+  qmatrix <- as.data.frame(
+    rbind(diag(10), as.integer(1:10 %in% c(1, 2, 10)))
+  )
+  names(qmatrix) <- letters[1:10]
+  hierarchy <- "b -> a -> c -> d -> e -> f -> g -> h -> i   j -> i"
+
+  params <- lcdm_parameters(
+    qmatrix,
+    max_interaction = 2,
+    hierarchy = hierarchy
+  ) |>
+    dplyr::filter(.data$item_id == "11")
+  expect_identical(
+    params$coefficient,
+    c("l11_0", "l11_12", "l11_110", "l11_212", "l11_2210")
+  )
+  expect_identical(params$attributes, c(NA, "b", "j", "a__b", "b__j"))
+})
+
+test_that("interactions of 10 attributes are not main effects (#31)", {
+  qmatrix <- as.data.frame(diag(10))
+  names(qmatrix) <- letters[1:10]
+
+  params <- lcdm_parameters(
+    qmatrix,
+    hierarchy = paste(letters[1:10], collapse = " -> ")
+  ) |>
+    dplyr::filter(.data$item_id == "10", !is.na(.data$attributes))
+  expect_identical(params$type, "interaction")
+  expect_identical(params$attributes, paste(letters[1:10], collapse = "__"))
+})
+
+test_that("bayesnet requires hierarchy names to match the Q-matrix (#31)", {
+  qmatrix <- data.frame(a = c(1, 0, 0), b = c(0, 1, 0), c = c(0, 0, 1))
+
+  err <- rlang::catch_cnd(
+    get_parameters(bayesnet("a -> b -> c -> x"), qmatrix = qmatrix)
+  )
+  expect_s3_class(err, "rlang_error")
+  expect_match(err$message, "only include attributes present in `qmatrix`")
+  expect_match(err$footer, "x")
+
+  err <- rlang::catch_cnd(
+    get_parameters(bayesnet("a -> b"), qmatrix = qmatrix)
+  )
+  expect_s3_class(err, "rlang_error")
+  expect_match(err$message, "include all attributes present in `qmatrix`")
+  expect_match(err$footer, "c")
+})
+
+test_that("restore_attribute_names and has_attributes match exactly", {
+  att_names <- rlang::set_names(
+    paste0("att", 1:11),
+    c("att2", "att1", "m.n", "my att", letters[5:11])
+  )
+  x <- c("att1", NA, "att10", "att1__att2__att11", "att3__att4")
+
+  expect_identical(
+    restore_attribute_names(x, att_names),
+    c("att2", NA, "j", "att2__att1__k", "m.n__my att")
+  )
+  expect_identical(
+    has_attributes(x, "att1"),
+    c(TRUE, FALSE, FALSE, TRUE, FALSE)
+  )
+  expect_identical(
+    has_attributes(x, c("att1", "att11")),
+    c(FALSE, FALSE, FALSE, TRUE, FALSE)
+  )
+})

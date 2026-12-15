@@ -6,6 +6,20 @@
 
 * Fixed `stan_code()` for LCDM and C-RUM models with `hdcm()` when attributes in the hierarchy have unequal numbers of parents or children (e.g., an attribute that is both converging and diverging), which previously errored with "Can't convert a character vector to a symbol."
 
+* Fixed priors defined with `type = "structural"`, which were ignored for `unconstrained()` and `hdcm()` structural models in favor of the default prior. Models estimated with such a prior should be re-estimated. The default prior is now defined for the `structural` type, rather than for the `Vc` coefficient. The generated 'Stan' code is unchanged when using the default, but saved measr models that used the default prior will be re-estimated the next time they are requested (#31).
+
+* Fixed `bayesnet()` models that did not match the specified hierarchy when there were 10 or more attributes, or when an attribute name appeared inside another attribute name or inside "att" (e.g., `a` or `t`). Models with these features should be re-estimated (#31).
+
+* Fixed LCDM and C-RUM models with `hdcm()` and 10 or more attributes, which could omit item parameters or use the wrong ones. Models with these features should be re-estimated (#31).
+
+* `get_parameters()` now returns the correct attribute names when there are 10 or more attributes, or when the attribute names look like generic names (e.g., `att1`, `att2`) (#31).
+
+* Priors for specific `bayesnet()` coefficients (e.g., `coefficient = "g2_11"`) are no longer incorrectly rejected (#31).
+
+* `bayesnet()` without a hierarchy now works when attribute names include characters other than letters, numbers, `_`, and `.` (e.g., accented letters) (#31).
+
+* `get_parameters()` now gives an error for `bayesnet()` models when the attributes in the hierarchy do not match the Q-matrix. Because of this change, measr must be reinstalled from source after updating dcmstan in order to estimate `bayesnet()` models (#31).
+
 # dcmstan 0.1.1
 
 * Model identifiers are read-only after construction, including assignment of the existing value.

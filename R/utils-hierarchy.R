@@ -95,25 +95,29 @@ check_hierarchy_names <- function(
   invisible(NULL)
 }
 
-replace_hierarchy_names <- function(x, attribute_names) {
-  for (i in seq_along(attribute_names)) {
-    x <- gsub(names(attribute_names[i]), attribute_names[i], x)
-  }
-
-  x
-}
-
-calculate_imatrix <- function(hierarchy) {
+#' Create an incidence matrix for an attribute hierarchy
+#'
+#' @param hierarchy A character string containing the quoted attribute
+#'   hierarchy, using the original attribute names.
+#' @param att_names A named vector of attribute names; names are the original
+#'   (hierarchy) names and values are the generic names (e.g., `att1`, `att2`).
+#'
+#' @returns A data frame with one row (child) and one column (parent) for each
+#'   attribute, named with the generic names and in the order of `att_names`.
+#'   That is, the row number is always the attribute number.
+#' @noRd
+calculate_imatrix <- function(hierarchy, att_names) {
   g <- parse_hierarchy(hierarchy)
 
   i_matrix <- matrix(
     data = 0L,
-    nrow = length(g$nodes),
-    ncol = length(g$nodes),
-    dimnames = list(g$nodes, g$nodes)
+    nrow = length(att_names),
+    ncol = length(att_names),
+    dimnames = list(att_names, att_names)
   )
   for (i in g$nodes) {
-    i_matrix[hierarchy_children(g, i), i] <- 1L
+    children <- hierarchy_children(g, i)
+    i_matrix[att_names[children], att_names[[i]]] <- 1L
   }
 
   as.data.frame(i_matrix)
@@ -141,11 +145,20 @@ saturated_bn <- function(att_names) {
         character(1),
         att_names = att_names
       ),
-      edge = paste(.data$child, "->", .data$parent)
+      edge = paste(
+        quote_hierarchy_name(.data$child),
+        "->",
+        quote_hierarchy_name(.data$parent)
+      )
     ) |>
     dplyr::select("edge") |>
     dplyr::summarize(hierarchy = paste(.data$edge, collapse = "  ")) |>
     dplyr::pull(.data$hierarchy)
+}
+
+# names with other characters must be quoted to be parsed as a single node
+quote_hierarchy_name <- function(x) {
+  ifelse(grepl("^[A-Za-z0-9_.]+$", x, perl = TRUE), x, paste0("\"", x, "\""))
 }
 
 rev_att_rename <- function(x, att_names) {
