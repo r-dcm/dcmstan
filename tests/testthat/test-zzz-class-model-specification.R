@@ -245,3 +245,69 @@ test_that("printing works", {
     bn1
   })
 })
+
+test_that("structural priors replace the default for Vc (#31)", {
+  qmatrix <- data.frame(a = c(1, 0, 1), b = c(0, 1, 1))
+  vc_prior <- function(spec) {
+    code <- trimws(strsplit(stan_code(spec), "\n")[[1]])
+    grep("^Vc ~", code, value = TRUE)
+  }
+
+  for (strc in list(unconstrained(), hdcm("a -> b"))) {
+    # default
+    spec <- dcm_specify(qmatrix, structural_model = strc)
+    expect_identical(vc_prior(spec), "Vc ~ dirichlet(rep_vector(1, C));")
+
+    # type-level prior
+    spec <- dcm_specify(
+      qmatrix,
+      structural_model = strc,
+      priors = prior(dirichlet(rep_vector(9, C)), type = "structural")
+    )
+    expect_identical(vc_prior(spec), "Vc ~ dirichlet(rep_vector(9, C));")
+    expect_identical(sum(prior_tibble(spec@priors)$type == "structural"), 1L)
+
+    # coefficient-level priors take precedence over type-level priors
+    spec <- dcm_specify(
+      qmatrix,
+      structural_model = strc,
+      priors = c(
+        prior(dirichlet(rep_vector(9, C)), type = "structural"),
+        prior(
+          dirichlet(rep_vector(5, C)),
+          type = "structural",
+          coefficient = "Vc"
+        )
+      )
+    )
+    expect_identical(vc_prior(spec), "Vc ~ dirichlet(rep_vector(5, C));")
+  }
+})
+
+test_that("coefficient-level priors work for bayesnet (#31)", {
+  spec <- dcm_specify(
+    data.frame(a = c(1, 0, 1), b = c(0, 1, 1)),
+    measurement_model = dina(),
+    structural_model = bayesnet("a -> b"),
+    priors = prior(
+      normal(0, 9),
+      type = "structural_maineffect",
+      coefficient = "g2_11"
+    )
+  )
+  expect_match(stan_code(spec), "g2_11 ~ normal(0, 9);", fixed = TRUE)
+
+  err <- rlang::catch_cnd(
+    dcm_specify(
+      data.frame(a = c(1, 0, 1), b = c(0, 1, 1)),
+      measurement_model = dina(),
+      structural_model = bayesnet("a -> b"),
+      priors = prior(
+        normal(0, 9),
+        type = "structural_maineffect",
+        coefficient = "g1_12"
+      )
+    )
+  )
+  expect_match(err$message, "coefficients not included")
+})

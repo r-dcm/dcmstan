@@ -169,7 +169,7 @@ crum_priors <- function() {
 
 ## structural model defaults -----
 unconstrained_priors <- function() {
-  prior("dirichlet(rep_vector(1, C))", type = "structural", coefficient = "Vc")
+  prior("dirichlet(rep_vector(1, C))", type = "structural")
 }
 
 independent_priors <- function() {

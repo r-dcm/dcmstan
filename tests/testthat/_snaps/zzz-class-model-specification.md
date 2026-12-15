@@ -17,7 +17,7 @@
       i Prior distributions:
         intercept ~ normal(0, 2)
         maineffect ~ lognormal(0, 1)
-        `Vc` ~ dirichlet(1, 1, 1)
+        structural ~ dirichlet(1, 1, 1)
     Code
       indp1
     Message
@@ -114,7 +114,7 @@
       i Prior distributions:
         intercept ~ normal(0, 2)
         maineffect ~ lognormal(0, 1)
-        `Vc` ~ dirichlet(1, 1, 1)
+        structural ~ dirichlet(1, 1, 1)
     Code
       hdcm2
     Message
@@ -134,7 +134,7 @@
       i Prior distributions:
         slip ~ beta(5, 25)
         guess ~ beta(5, 25)
-        `Vc` ~ dirichlet(1, 1, 1)
+        structural ~ dirichlet(1, 1, 1)
     Code
       bn1
     Message
