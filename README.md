@@ -85,7 +85,7 @@ new_model
 #> ℹ Prior distributions:
 #>   intercept ~ normal(0, 2)
 #>   maineffect ~ lognormal(0, 1)
-#>   `Vc` ~ dirichlet(1)
+#>   structural ~ dirichlet(1)
 ```
 
 We can then generate the *Stan* code and data list required for

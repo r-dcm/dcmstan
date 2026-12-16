@@ -27,7 +27,7 @@ knitr::opts_chunk$set(
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/mit)
 <!-- badges: end -->
 
-dcmstan provides functionality to automatically generate [*Stan*](https://mc-stan.org) code for estimating diagnostic classification models.
+dcmstan provides functionality to automatically generate [*Stan*](https://mc-stan.org) code for estimating diagnostic classification models. 
 Using dcmstan, you can:
 
 * Mix and match different [measurement](https://dcmstan.r-dcm.org/reference/measurement-model) and [structural](https://dcmstan.r-dcm.org/reference/structural-model) models to specify a diagnostic model with `dcm_specify()`,
