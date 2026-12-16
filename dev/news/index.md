@@ -71,6 +71,15 @@
   [`bayesnet()`](https://dcmstan.r-dcm.org/dev/reference/structural-model.md)
   models ([\#31](https://github.com/r-dcm/dcmstan/issues/31)).
 
+- Penalty coefficients for
+  [`ncrum()`](https://dcmstan.r-dcm.org/dev/reference/measurement-model.md)
+  models are now named `rstar_{item}_{attribute}` (e.g., `rstar_1_2`
+  instead of `rstar_12`). Previously, two coefficients could have the
+  same name when there were 11 or more attributes, and the generated
+  ‘Stan’ code would not compile. Because of this change, priors for
+  specific penalty coefficients must be updated to use the new names
+  ([\#32](https://github.com/r-dcm/dcmstan/issues/32)).
+
 ## dcmstan 0.1.1
 
 CRAN release: 2026-11-30
