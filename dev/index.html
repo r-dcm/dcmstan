@@ -125,7 +125,7 @@
 <span><span class="co">#&gt; ℹ Prior distributions:</span></span>
 <span><span class="co">#&gt;   intercept ~ normal(0, 2)</span></span>
 <span><span class="co">#&gt;   maineffect ~ lognormal(0, 1)</span></span>
-<span><span class="co">#&gt;   `Vc` ~ dirichlet(1)</span></span></code></pre></div>
+<span><span class="co">#&gt;   structural ~ dirichlet(1)</span></span></code></pre></div>
 <p>We can then generate the <em>Stan</em> code and data list required for estimating the model with <a href="https://mc-stan.org/rstan/" class="external-link">rstan</a> or <a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/stan_code.html">stan_code</a></span><span class="op">(</span><span class="va">new_model</span><span class="op">)</span></span>
