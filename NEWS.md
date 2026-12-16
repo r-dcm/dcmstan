@@ -20,6 +20,8 @@
 
 * `get_parameters()` now gives an error for `bayesnet()` models when the attributes in the hierarchy do not match the Q-matrix. Because of this change, measr must be reinstalled from source after updating dcmstan in order to estimate `bayesnet()` models (#31).
 
+* Penalty coefficients for `ncrum()` models are now named `rstar_{item}_{attribute}` (e.g., `rstar_1_2` instead of `rstar_12`). Previously, two coefficients could have the same name when there were 11 or more attributes, and the generated 'Stan' code would not compile. Because of this change, priors for specific penalty coefficients must be updated to use the new names (#32).
+
 # dcmstan 0.1.1
 
 * Model identifiers are read-only after construction, including assignment of the existing value.

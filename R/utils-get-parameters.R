@@ -421,7 +421,7 @@ ncrum_parameters <- function(
       att_id = gsub("att", "", .data$attribute),
       coefficient = dplyr::case_when(
         .data$type == "baseline" ~ glue::glue("pistar_{item_id}"),
-        .data$type == "penalty" ~ glue::glue("rstar_{item_id}{att_id}")
+        .data$type == "penalty" ~ glue::glue("rstar_{item_id}_{att_id}")
       )
     ) |>
     dplyr::select("item_id", "type", "attribute", "coefficient")

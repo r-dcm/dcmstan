@@ -399,18 +399,18 @@ test_that("ncrum parameters work", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
+        "rstar_1_1",
         "pistar_2",
-        "rstar_22",
-        "rstar_23",
+        "rstar_2_2",
+        "rstar_2_3",
         "pistar_3",
-        "rstar_31",
-        "rstar_33",
-        "rstar_34",
+        "rstar_3_1",
+        "rstar_3_3",
+        "rstar_3_4",
         "pistar_4",
-        "rstar_42",
-        "rstar_43",
-        "rstar_44"
+        "rstar_4_2",
+        "rstar_4_3",
+        "rstar_4_4"
       )
     )
   )
@@ -464,18 +464,18 @@ test_that("ncrum parameters work", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
+        "rstar_1_1",
         "pistar_2",
-        "rstar_22",
-        "rstar_23",
+        "rstar_2_2",
+        "rstar_2_3",
         "pistar_3",
-        "rstar_31",
-        "rstar_33",
-        "rstar_34",
+        "rstar_3_1",
+        "rstar_3_3",
+        "rstar_3_4",
         "pistar_4",
-        "rstar_42",
-        "rstar_43",
-        "rstar_44"
+        "rstar_4_2",
+        "rstar_4_3",
+        "rstar_4_4"
       )
     )
   )
@@ -529,18 +529,18 @@ test_that("ncrum parameters work", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
+        "rstar_1_1",
         "pistar_2",
-        "rstar_22",
-        "rstar_23",
+        "rstar_2_2",
+        "rstar_2_3",
         "pistar_3",
-        "rstar_31",
-        "rstar_33",
-        "rstar_34",
+        "rstar_3_1",
+        "rstar_3_3",
+        "rstar_3_4",
         "pistar_4",
-        "rstar_42",
-        "rstar_43",
-        "rstar_44"
+        "rstar_4_2",
+        "rstar_4_3",
+        "rstar_4_4"
       )
     )
   )
@@ -583,18 +583,18 @@ test_that("ncrum parameters work", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
+        "rstar_1_1",
         "pistar_2",
-        "rstar_22",
-        "rstar_23",
+        "rstar_2_2",
+        "rstar_2_3",
         "pistar_3",
-        "rstar_31",
-        "rstar_33",
-        "rstar_34",
+        "rstar_3_1",
+        "rstar_3_3",
+        "rstar_3_4",
         "pistar_4",
-        "rstar_42",
-        "rstar_43",
-        "rstar_44"
+        "rstar_4_2",
+        "rstar_4_3",
+        "rstar_4_4"
       )
     )
   )
@@ -648,18 +648,18 @@ test_that("ncrum parameters work", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
+        "rstar_1_1",
         "pistar_2",
-        "rstar_22",
-        "rstar_23",
+        "rstar_2_2",
+        "rstar_2_3",
         "pistar_3",
-        "rstar_31",
-        "rstar_33",
-        "rstar_34",
+        "rstar_3_1",
+        "rstar_3_3",
+        "rstar_3_4",
         "pistar_4",
-        "rstar_42",
-        "rstar_43",
-        "rstar_44"
+        "rstar_4_2",
+        "rstar_4_3",
+        "rstar_4_4"
       )
     )
   )
@@ -964,15 +964,15 @@ test_that("ncrum parameters (table 6.8)", {
       ),
       coefficient = c(
         "pistar_1",
-        "rstar_11",
-        "rstar_12",
+        "rstar_1_1",
+        "rstar_1_2",
         "pistar_2",
-        "rstar_24",
+        "rstar_2_4",
         "pistar_3",
-        "rstar_32",
-        "rstar_33",
+        "rstar_3_2",
+        "rstar_3_3",
         "pistar_4",
-        "rstar_41"
+        "rstar_4_1"
       )
     )
   )
@@ -1014,23 +1014,23 @@ test_that("ncrum parameters (table 6.8)", {
     pi_code,
     # nolint start: line_length_linter
     tibble::tribble(
-      ~rupp_id , ~`Item 1`                    , ~`Item 2`           , ~`Item 3`                    , ~`Item 4`           ,
-       1L      , "pistar_1*rstar_11*rstar_12" , "pistar_2*rstar_24" , "pistar_3*rstar_32*rstar_33" , "pistar_4*rstar_41" ,
-       2L      , "pistar_1*rstar_11*rstar_12" , "pistar_2"          , "pistar_3*rstar_32*rstar_33" , "pistar_4*rstar_41" ,
-       3L      , "pistar_1*rstar_11*rstar_12" , "pistar_2*rstar_24" , "pistar_3*rstar_32"          , "pistar_4*rstar_41" ,
-       4L      , "pistar_1*rstar_11*rstar_12" , "pistar_2"          , "pistar_3*rstar_32"          , "pistar_4*rstar_41" ,
-       5L      , "pistar_1*rstar_11"          , "pistar_2*rstar_24" , "pistar_3*rstar_33"          , "pistar_4*rstar_41" ,
-       6L      , "pistar_1*rstar_11"          , "pistar_2"          , "pistar_3*rstar_33"          , "pistar_4*rstar_41" ,
-       7L      , "pistar_1*rstar_11"          , "pistar_2*rstar_24" , "pistar_3"                   , "pistar_4*rstar_41" ,
-       8L      , "pistar_1*rstar_11"          , "pistar_2"          , "pistar_3"                   , "pistar_4*rstar_41" ,
-       9L      , "pistar_1*rstar_12"          , "pistar_2*rstar_24" , "pistar_3*rstar_32*rstar_33" , "pistar_4"          ,
-      10L      , "pistar_1*rstar_12"          , "pistar_2"          , "pistar_3*rstar_32*rstar_33" , "pistar_4"          ,
-      11L      , "pistar_1*rstar_12"          , "pistar_2*rstar_24" , "pistar_3*rstar_32"          , "pistar_4"          ,
-      12L      , "pistar_1*rstar_12"          , "pistar_2"          , "pistar_3*rstar_32"          , "pistar_4"          ,
-      13L      , "pistar_1"                   , "pistar_2*rstar_24" , "pistar_3*rstar_33"          , "pistar_4"          ,
-      14L      , "pistar_1"                   , "pistar_2"          , "pistar_3*rstar_33"          , "pistar_4"          ,
-      15L      , "pistar_1"                   , "pistar_2*rstar_24" , "pistar_3"                   , "pistar_4"          ,
-      16L      , "pistar_1"                   , "pistar_2"          , "pistar_3"                   , "pistar_4"
+      ~rupp_id , ~`Item 1`                      , ~`Item 2`            , ~`Item 3`                      , ~`Item 4`            ,
+       1L      , "pistar_1*rstar_1_1*rstar_1_2" , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_2*rstar_3_3" , "pistar_4*rstar_4_1" ,
+       2L      , "pistar_1*rstar_1_1*rstar_1_2" , "pistar_2"           , "pistar_3*rstar_3_2*rstar_3_3" , "pistar_4*rstar_4_1" ,
+       3L      , "pistar_1*rstar_1_1*rstar_1_2" , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_2"           , "pistar_4*rstar_4_1" ,
+       4L      , "pistar_1*rstar_1_1*rstar_1_2" , "pistar_2"           , "pistar_3*rstar_3_2"           , "pistar_4*rstar_4_1" ,
+       5L      , "pistar_1*rstar_1_1"           , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_3"           , "pistar_4*rstar_4_1" ,
+       6L      , "pistar_1*rstar_1_1"           , "pistar_2"           , "pistar_3*rstar_3_3"           , "pistar_4*rstar_4_1" ,
+       7L      , "pistar_1*rstar_1_1"           , "pistar_2*rstar_2_4" , "pistar_3"                     , "pistar_4*rstar_4_1" ,
+       8L      , "pistar_1*rstar_1_1"           , "pistar_2"           , "pistar_3"                     , "pistar_4*rstar_4_1" ,
+       9L      , "pistar_1*rstar_1_2"           , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_2*rstar_3_3" , "pistar_4"           ,
+      10L      , "pistar_1*rstar_1_2"           , "pistar_2"           , "pistar_3*rstar_3_2*rstar_3_3" , "pistar_4"           ,
+      11L      , "pistar_1*rstar_1_2"           , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_2"           , "pistar_4"           ,
+      12L      , "pistar_1*rstar_1_2"           , "pistar_2"           , "pistar_3*rstar_3_2"           , "pistar_4"           ,
+      13L      , "pistar_1"                     , "pistar_2*rstar_2_4" , "pistar_3*rstar_3_3"           , "pistar_4"           ,
+      14L      , "pistar_1"                     , "pistar_2"           , "pistar_3*rstar_3_3"           , "pistar_4"           ,
+      15L      , "pistar_1"                     , "pistar_2*rstar_2_4" , "pistar_3"                     , "pistar_4"           ,
+      16L      , "pistar_1"                     , "pistar_2"           , "pistar_3"                     , "pistar_4"
     )
     # nolint end
   )

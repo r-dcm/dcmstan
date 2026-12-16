@@ -49,3 +49,40 @@ test_that("ncrum with hierarchy works", {
   )
   expect_snapshot(stan_code(ecpe_ncrum_hdcm))
 })
+
+test_that("ncrum penalty coefficients are unique (#32)", {
+  # item 1/attribute 11 and item 11/attribute 1
+  qmatrix <- as.data.frame(diag(11))
+  names(qmatrix) <- letters[1:11]
+  qmatrix[1, 11] <- 1
+  qmatrix[11, 1] <- 1
+
+  spec <- dcm_specify(
+    qmatrix = qmatrix,
+    measurement_model = ncrum(),
+    structural_model = independent(),
+    priors = prior("beta(5, 25)", type = "penalty", coefficient = "rstar_1_11")
+  )
+
+  params <- get_parameters(spec) |>
+    dplyr::filter(.data$type == "penalty")
+  expect_identical(anyDuplicated(params$coefficient), 0L)
+  expect_identical(
+    as.character(params$coefficient[params$item_id == "1"]),
+    c("rstar_1_1", "rstar_1_11")
+  )
+  expect_identical(
+    as.character(params$coefficient[params$item_id == "11"]),
+    c("rstar_11_1", "rstar_11_11")
+  )
+
+  code <- strsplit(as.character(stan_code(spec)), "\n")[[1]] |>
+    trimws()
+  declared <- grep("^real<lower=0,upper=1> rstar_", code, value = TRUE)
+  expect_length(declared, 13)
+  expect_identical(anyDuplicated(declared), 0L)
+
+  # a coefficient-level prior applies only to the requested parameter
+  expect_true("rstar_1_11 ~ beta(5, 25);" %in% code)
+  expect_true("rstar_11_1 ~ beta(2, 2);" %in% code)
+})
