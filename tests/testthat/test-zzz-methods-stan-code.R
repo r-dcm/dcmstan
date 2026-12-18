@@ -55,13 +55,9 @@ test_that("stan code is syntactically correct", {
       force_overwrite = TRUE
     )
 
-    mdm_model <- cmdstanr::cmdstan_model(mdm_file, compile = FALSE)
-    ecpe_model <- cmdstanr::cmdstan_model(ecpe_file, compile = FALSE)
-    dtmr_model <- cmdstanr::cmdstan_model(dtmr_file, compile = FALSE)
-
-    expect_true(mdm_model$check_syntax(quiet = TRUE))
-    expect_true(ecpe_model$check_syntax(quiet = TRUE))
-    expect_true(dtmr_model$check_syntax(quiet = TRUE))
+    expect_true(cmdstanr::check_syntax_stan_file(mdm_file, quiet = TRUE))
+    expect_true(cmdstanr::check_syntax_stan_file(ecpe_file, quiet = TRUE))
+    expect_true(cmdstanr::check_syntax_stan_file(dtmr_file, quiet = TRUE))
   }
 })
 
@@ -87,8 +83,6 @@ test_that("generated quantities are syntactically correct", {
       )
     )
 
-    gqs_model <- cmdstanr::cmdstan_model(gqs_file, compile = FALSE)
-
-    expect_true(gqs_model$check_syntax(quiet = TRUE))
+    expect_true(cmdstanr::check_syntax_stan_file(gqs_file, quiet = TRUE))
   }
 })

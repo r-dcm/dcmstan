@@ -36,7 +36,7 @@ Imports:
     tibble,
     tidyr
 Suggests: 
-    cmdstanr,
+    cmdstanr (>= 1.0.0),
     dcmdata,
     knitr,
     rmarkdown,
