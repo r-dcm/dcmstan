@@ -9,7 +9,7 @@ measurement and structural model."><meta property="og:image" content="https://dc
 
     <a class="navbar-brand me-2" href="../index.html">dcmstan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ measurement and structural model."><meta property="og:image" content="https://dc
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Default priors for diagnostic classification models</h1>
-      <small class="dont-index">Source: <a href="https://github.com/r-dcm/dcmstan/blob/v0.1.1/R/zzz-class-model-priors.R" class="external-link"><code>R/zzz-class-model-priors.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/r-dcm/dcmstan/blob/main/R/zzz-class-model-priors.R" class="external-link"><code>R/zzz-class-model-priors.R</code></a></small>
       <div class="d-none name"><code>default_dcm_priors.Rd</code></div>
     </div>
 
@@ -81,7 +81,7 @@ measurement and structural model.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> intercept   <span style="color: #BB0000;">NA</span>          normal(0, 2)               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> maineffect  <span style="color: #BB0000;">NA</span>          lognormal(0, 1)            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> interaction <span style="color: #BB0000;">NA</span>          normal(0, 2)               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> structural  Vc          dirichlet(rep_vector(1, C))</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> structural  <span style="color: #BB0000;">NA</span>          dirichlet(rep_vector(1, C))</span>
 <span class="r-in"><span><span class="fu">default_dcm_priors</span><span class="op">(</span><span class="fu"><a href="measurement-model.html">dina</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="structural-model.html">independent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 3</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   type       coefficient prior      </span>

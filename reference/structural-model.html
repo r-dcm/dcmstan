@@ -15,7 +15,7 @@ See details for additional information on each model."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">dcmstan</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,7 @@ See details for additional information on each model."><meta property="og:image"
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Structural models for diagnostic classification</h1>
-      <small class="dont-index">Source: <a href="https://github.com/r-dcm/dcmstan/blob/v0.1.1/R/zzz-class-model-components.R" class="external-link"><code>R/zzz-class-model-components.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/r-dcm/dcmstan/blob/main/R/zzz-class-model-components.R" class="external-link"><code>R/zzz-class-model-components.R</code></a></small>
       <div class="d-none name"><code>structural-model.Rd</code></div>
     </div>
 
@@ -82,9 +82,10 @@ structural-level interaction to include in the model.</p></dd>
 
 
 <dt id="arg-hierarchy">hierarchy<a class="anchor" aria-label="anchor" href="#arg-hierarchy"></a></dt>
-<dd><p>Optional. If present, the quoted attribute hierarchy. See
-<code><a href="https://cran.rstudio.com/web/packages/dagitty/vignettes/dagitty4semusers.html" class="external-link">vignette("dagitty4semusers", package = "dagitty")</a></code> for a tutorial on
-how to draw the attribute hierarchy.</p></dd>
+<dd><p>Optional. If present, the quoted attribute hierarchy.
+Dependencies are specified with <code>-&gt;</code> or <code>&lt;-</code> (e.g., <code>"A1 -&gt; A2 -&gt; A3"</code>).
+See the <a href="https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html">attribute hierarchies article</a>
+for details on specifying a hierarchy.</p></dd>
 
 </dl></div>
     <div class="section level2">

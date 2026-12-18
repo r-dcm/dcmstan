@@ -29,9 +29,11 @@ bayesnet(hierarchy = NULL)
 
 - hierarchy:
 
-  Optional. If present, the quoted attribute hierarchy. See
-  [`vignette("dagitty4semusers", package = "dagitty")`](https://cran.rstudio.com/web/packages/dagitty/vignettes/dagitty4semusers.html)
-  for a tutorial on how to draw the attribute hierarchy.
+  Optional. If present, the quoted attribute hierarchy. Dependencies are
+  specified with `->` or `<-` (e.g., `"A1 -> A2 -> A3"`). See the
+  [attribute hierarchies
+  article](https://dcmstan.r-dcm.org/articles/attribute-hierarchies.html)
+  for details on specifying a hierarchy.
 
 ## Value
 
