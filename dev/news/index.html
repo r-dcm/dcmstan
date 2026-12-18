@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">dcmstan</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.1.9001</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,21 +44,24 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="dcmstan-development-version">dcmstan (development version)<a class="anchor" aria-label="anchor" href="#dcmstan-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.2" id="dcmstan-012">dcmstan 0.1.2<a class="anchor" aria-label="anchor" href="#dcmstan-012"></a></h2><p class="text-muted">CRAN release: 2026-12-17</p>
 <div class="section level3">
-<h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
+<h3 id="breaking-changes-0-1-2">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-1-2"></a></h3>
 <ul><li><p>Penalty coefficients for <code><a href="../reference/measurement-model.html">ncrum()</a></code> models are now named <code>rstar_{item}_{attribute}</code> (e.g., <code>rstar_1_2</code> instead of <code>rstar_12</code>). Previously, two coefficients could have the same name when there were 11 or more attributes, and the generated ‘Stan’ code would not compile. Because of this change, priors for specific penalty coefficients must be updated to use the new names (<a href="https://github.com/r-dcm/dcmstan/issues/32" class="external-link">#32</a>).</p></li>
 <li><p><code><a href="../reference/get_parameters.html">get_parameters()</a></code> now gives an error for <code><a href="../reference/structural-model.html">bayesnet()</a></code> models when the attributes in the hierarchy do not match the Q-matrix. Because of this change, measr must be reinstalled from source after updating dcmstan in order to estimate <code><a href="../reference/structural-model.html">bayesnet()</a></code> models (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>
 <li><p>Attribute hierarchies with undirected edges (<code>--</code>) now give an informative error, rather than being silently accepted. Hierarchies with invalid syntax also give an informative error.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-that-change-estimated-models-development-version">Bug fixes that change estimated models<a class="anchor" aria-label="anchor" href="#bug-fixes-that-change-estimated-models-development-version"></a></h3>
+<h3 id="bug-fixes-that-change-estimated-models-0-1-2">Bug fixes that change estimated models<a class="anchor" aria-label="anchor" href="#bug-fixes-that-change-estimated-models-0-1-2"></a></h3>
 <p>Models affected by any of these fixes should be re-estimated.</p>
 <ul><li><p>Priors defined with <code>type = "structural"</code> are no longer ignored for <code><a href="../reference/structural-model.html">unconstrained()</a></code> and <code><a href="../reference/structural-model.html">hdcm()</a></code> structural models in favor of the default prior. The default prior is now defined for the <code>structural</code> type, rather than for the <code>Vc</code> coefficient. The generated ‘Stan’ code is unchanged when using the default, but saved measr models that used the default prior will be re-estimated the next time they are requested (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>
 <li><p><code><a href="../reference/structural-model.html">bayesnet()</a></code> models now match the specified hierarchy when there are 10 or more attributes, or when an attribute name appears inside another attribute name or inside <code>"att"</code> (e.g., <code>a</code> or <code>t</code>) (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>
 <li><p>LCDM and C-RUM models with <code><a href="../reference/structural-model.html">hdcm()</a></code> and 10 or more attributes no longer omit item parameters or use the wrong ones (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-improvements-and-bug-fixes-development-version">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-development-version"></a></h3>
+<h3 id="other-improvements-and-bug-fixes-0-1-2">Other improvements and bug fixes<a class="anchor" aria-label="anchor" href="#other-improvements-and-bug-fixes-0-1-2"></a></h3>
 <ul><li><p>dcmstan no longer depends on ‘dagitty’ or ‘ggdag’ (and therefore ‘V8’). Attribute hierarchies are now parsed internally, using the same syntax as before (<a href="https://github.com/r-dcm/dcmstan/issues/18" class="external-link">#18</a>, <a href="https://github.com/r-dcm/dcmstan/issues/20" class="external-link">#20</a>).</p></li>
 <li><p><code><a href="../reference/structural-model.html">bayesnet()</a></code> without a hierarchy now works when attribute names include characters other than letters, numbers, <code>_</code>, and <code>.</code> (e.g., accented letters) (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>
 <li><p><code><a href="../reference/get_parameters.html">get_parameters()</a></code> now returns the correct attribute names when there are 10 or more attributes, or when the attribute names look like generic names (e.g., <code>att1</code>, <code>att2</code>) (<a href="https://github.com/r-dcm/dcmstan/issues/31" class="external-link">#31</a>).</p></li>

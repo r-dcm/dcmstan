@@ -2,6 +2,10 @@
 
 ## dcmstan (development version)
 
+## dcmstan 0.1.2
+
+CRAN release: 2026-12-17
+
 ### Breaking changes
 
 - Penalty coefficients for
