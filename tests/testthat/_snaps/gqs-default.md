@@ -39,7 +39,7 @@
             prob_joint[c] = log_Vc[c] + sum(log_items);
           }
           log_lik[r] = log_sum_exp(prob_joint);
-          prob_resp_class[r] = exp(prob_joint) / exp(log_sum_exp(prob_joint));
+          prob_resp_class[r] = softmax(prob_joint')';
         }
       
         for (r in 1:R) {
@@ -53,7 +53,7 @@
         }
       
         for (r in 1:R) {
-          vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));
+          vector[C] r_probs = softmax(log_Vc);
           r_class[r] = categorical_rng(r_probs);
           for (m in 1:num[r]) {
             int i = ii[start[r] + m - 1];
@@ -101,7 +101,7 @@
             }
             prob_joint[c] = log_Vc[c] + sum(log_items);
           }
-          prob_resp_class[r] = exp(prob_joint) / exp(log_sum_exp(prob_joint));
+          prob_resp_class[r] = softmax(prob_joint')';
         }
       
         for (r in 1:R) {
@@ -115,7 +115,7 @@
         }
       
         for (r in 1:R) {
-          vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));
+          vector[C] r_probs = softmax(log_Vc);
           r_class[r] = categorical_rng(r_probs);
           for (m in 1:num[r]) {
             int i = ii[start[r] + m - 1];
@@ -166,7 +166,7 @@
         }
       
         for (r in 1:R) {
-          vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));
+          vector[C] r_probs = softmax(log_Vc);
           r_class[r] = categorical_rng(r_probs);
           for (m in 1:num[r]) {
             int i = ii[start[r] + m - 1];
@@ -202,7 +202,7 @@
         array[R] int r_class;
       
         for (r in 1:R) {
-          vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));
+          vector[C] r_probs = softmax(log_Vc);
           r_class[r] = categorical_rng(r_probs);
           for (m in 1:num[r]) {
             int i = ii[start[r] + m - 1];
@@ -250,7 +250,7 @@
             prob_joint[c] = log_Vc[c] + sum(log_items);
           }
           log_lik[r] = log_sum_exp(prob_joint);
-          prob_resp_class[r] = exp(prob_joint) / exp(log_sum_exp(prob_joint));
+          prob_resp_class[r] = softmax(prob_joint')';
         }
       
         for (r in 1:R) {
@@ -301,7 +301,7 @@
             }
             prob_joint[c] = log_Vc[c] + sum(log_items);
           }
-          prob_resp_class[r] = exp(prob_joint) / exp(log_sum_exp(prob_joint));
+          prob_resp_class[r] = softmax(prob_joint')';
         }
       
         for (r in 1:R) {
