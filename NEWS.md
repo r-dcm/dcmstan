@@ -1,5 +1,9 @@
 # dcmstan (development version)
 
+## Bug fixes
+
+* Generated quantities now use `softmax()` to calculate class probabilities for posterior predictive model checks (`ppmc = TRUE`) and respondent class probabilities (`probabilities = TRUE`), instead of `exp(x) / exp(log_sum_exp(x))`. The previous code failed to compile with 'rstan' when using RcppEigen >= 0.5.0 on platforms with AVX instructions (stan-dev/rstan#1204). `softmax()` is mathematically equivalent and is also more numerically stable, avoiding `NaN` probabilities when the log joint probabilities for a respondent are very small.
+
 # dcmstan 0.1.2
 
 ## Breaking changes

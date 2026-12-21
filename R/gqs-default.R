@@ -48,10 +48,7 @@ gqs_default <- function(loglik = FALSE, probabilities = FALSE, ppmc = FALSE) {
   # identify loops -------------------------------------------------------------
   if (loglik || probabilities) {
     loglik_line <- "    log_lik[r] = log_sum_exp(prob_joint);"
-    prob_line <- paste0(
-      "    prob_resp_class[r] = exp(prob_joint) / ",
-      "exp(log_sum_exp(prob_joint));"
-    )
+    prob_line <- "    prob_resp_class[r] = softmax(prob_joint')';"
 
     loop1 <- glue::glue(
       "  for (r in 1:R) {{",
@@ -103,7 +100,7 @@ gqs_default <- function(loglik = FALSE, probabilities = FALSE, ppmc = FALSE) {
     ppmc_loop <- glue::glue(
       if (!is.null(loglik_prob_loop)) "",
       "  for (r in 1:R) {{",
-      "    vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));",
+      "    vector[C] r_probs = softmax(log_Vc);",
       "    r_class[r] = categorical_rng(r_probs);",
       "    for (m in 1:num[r]) {{",
       "      int i = ii[start[r] + m - 1];",
